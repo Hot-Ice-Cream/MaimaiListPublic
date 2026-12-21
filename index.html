@@ -354,7 +354,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.22-2</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.22-3</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -946,6 +946,9 @@ if(q)list=list.filter(function(x){return keywordHit(x.song,q)||keywordHit(x.arti
 if(!isSpecial&&s.cat!=="全部")list=list.filter(function(x){return catName(x.category)===s.cat});
 if(!isSpecial&&s.level!=="全部難度")list=list.filter(function(x){return x.charts.some(function(c){return c.level===s.level})});
 function chartOf(x,d){return x.charts.filter(function(c){return c.difficulty===d})[0]}
+/* 選特定難度分頁時只顯示有該難度譜面的歌（舞進度 Re:MASTER 只有部分歌曲有白譜，
+   沒有白譜的整首隱藏，不留只有歌名的空卡） */
+if(s.diff!=="總覽")list=list.filter(function(x){return !!chartOf(x,s.diff)});
 if(s.onlyMissing)list=list.filter(function(x){var cs=s.diff==="總覽"?x.charts:[chartOf(x,s.diff)].filter(Boolean);return cs.some(function(c){return!chartAchieved(c,s.plate)})});
 function keyOf(x){var c=s.diff==="總覽"?(chartOf(x,"MASTER")||x.charts[x.charts.length-1]):chartOf(x,s.diff);
 return s.sort==="achievement"?(c&&c.achievement!=null?c.achievement:-1):(c&&c.constant!=null?c.constant:-1)}
