@@ -347,13 +347,14 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 .setup button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #setup-error{color:#ff7a7a;font-weight:700;min-height:0;margin:8px 0 0}
 #setup-error:empty{display:none}
+@media(max-width:480px){.setup p,.setup li{font-size:13px;line-height:1.5}.setup code{font-size:12px;padding:0 5px}}
 .sync-dot.empty{background:#8a929c}.sync-dot.error{background:#ff5a5a}
 </style>
 </head>
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.22-1</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.22-2</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -507,12 +508,17 @@ function isFC(r){return["FC","FC+","AP","AP+"].indexOf(r.fc)>=0}
 function isFDX(r){return r.sync==="FSD"||r.sync==="FSD+"}
 function progress(rows){return{total:rows.length,sss:rows.filter(isSSS).length,ap:rows.filter(isAP).length,fc:rows.filter(isFC).length,fdx:rows.filter(isFDX).length,played:rows.filter(function(r){return r.achievement!=null}).length}}
 function b50(){var rated=SCORES.filter(function(r){return r.achievement!=null&&r.constant!=null&&r.difficulty!=="UTAGE"}).map(function(r){return{r:r,rating:playRating(r)}}).sort(function(a,b){return b.rating-a.rating});
-var fresh=rated.filter(function(x){return NEW_VERSIONS[x.r.version]}).slice(0,15);
-var old=rated.filter(function(x){return!NEW_VERSIONS[x.r.version]}).slice(0,35);
+/* 入選仍照單曲 Rating 取新曲前 15／舊曲前 35（總分與門檻不變）；
+   顯示（網頁與下載圖共用這份順序）改為定數降序，同定數照達成率降序。 */
+var freshSel=rated.filter(function(x){return NEW_VERSIONS[x.r.version]}).slice(0,15);
+var oldSel=rated.filter(function(x){return!NEW_VERSIONS[x.r.version]}).slice(0,35);
+function displayOrder(a,b){return b.r.constant-a.r.constant||b.r.achievement-a.r.achievement||b.rating-a.rating}
+var fresh=freshSel.slice().sort(displayOrder);
+var old=oldSel.slice().sort(displayOrder);
 var freshNext=(rated.filter(function(x){return NEW_VERSIONS[x.r.version]})[15]||{}).rating||0;
 var oldNext=(rated.filter(function(x){return!NEW_VERSIONS[x.r.version]})[35]||{}).rating||0;
 function pack(x){return{song:x.r.song,version:x.r.version,chart:x.r.chart,difficulty:x.r.difficulty,level:x.r.level,constant:x.r.constant||0,achievement:x.r.achievement||0,fc:x.r.fc,sync:x.r.sync,rating:x.rating}}
-return{total:fresh.concat(old).reduce(function(s,x){return s+x.rating},0),freshTotal:fresh.reduce(function(s,x){return s+x.rating},0),oldTotal:old.reduce(function(s,x){return s+x.rating},0),fresh:fresh.map(pack),old:old.map(pack),freshFloor:fresh.length?fresh[fresh.length-1].rating:0,oldFloor:old.length?old[old.length-1].rating:0,freshNext:freshNext,oldNext:oldNext}}
+return{total:freshSel.concat(oldSel).reduce(function(s,x){return s+x.rating},0),freshTotal:freshSel.reduce(function(s,x){return s+x.rating},0),oldTotal:oldSel.reduce(function(s,x){return s+x.rating},0),fresh:fresh.map(pack),old:old.map(pack),freshFloor:freshSel.length?freshSel[freshSel.length-1].rating:0,oldFloor:oldSel.length?oldSel[oldSel.length-1].rating:0,freshNext:freshNext,oldNext:oldNext}}
 function homeData(){var b=b50();var versions=VERSIONS.map(function(v){var vr=versionRows(v);var songs={};vr.forEach(function(r){songs[normSongKey(r.song)+"|"+r.chart]=1});return{key:v.key,label:v.label,songs:Object.keys(songs).length,progress:progress(vr)}});
 var rem=maiRows();var remSongs={};rem.forEach(function(r){remSongs[normSongKey(r.song)+"|"+r.version]=1});
 var utage=SCORES.filter(function(r){return r.difficulty==="UTAGE"});
