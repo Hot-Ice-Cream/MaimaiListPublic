@@ -353,7 +353,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.21-1</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.21-2</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -387,8 +387,8 @@ body.innerHTML=
 '<p>'+L("這是公開範本：預設沒有任何人的成績。把你自己的成績試算表連結貼進來，總覽／版本進度／全曲／B50／稱號查詢就會用你的資料顯示；連結只記在這台裝置的瀏覽器裡。",
 "This is a public template with no one's scores built in. Paste your own score sheet link and the overview, version progress, all charts, B50 and title search will use your data. The link is stored only in this browser.")+'</p>'
 +'<ol>'
-+'<li>'+L("準備一份試算表（可複製範本表再填），裡面要有兩個分頁：","Prepare a sheet (copy the template sheet and fill it in) with two tabs: ")+'<code>'+L("腳本暫存","腳本暫存")+'</code>'+L(" 與 "," and ")+'<code>'+L("已取得稱號","已取得稱號")+'</code>。</li>'
-+'<li>'+L("「腳本暫存」第一列是標題，欄位依序建議：","In 「腳本暫存」, row 1 is the header; suggested columns: ")+'<code>'+L("歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／定數／DX ✦","歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／定數／DX ✦")+'</code>'+L("，一列一張譜面，沒打過的達成率留空。"," — one row per chart; leave achievement blank for unplayed charts.")+'</li>'
++'<li>'+L("準備一份試算表（可複製範本表再填），成績分頁二選一即可：分難度的 ","Prepare a sheet (copy the template sheet and fill it in). Scores can live either in the per-difficulty tabs ")+'<code>BASIC</code>／<code>ADVANCED</code>／<code>EXPERT</code>／<code>MASTER</code>／<code>Re:MASTER</code>／<code>UTAGE</code>'+L(" 六個分頁，或合併的 "," or in the combined ")+'<code>'+L("腳本暫存","腳本暫存")+'</code>'+L(" 分頁（網站優先讀難度分頁，讀不到或為空時改讀腳本暫存）；另外再加 "," tab (the site reads the difficulty tabs first and falls back to 「腳本暫存」 when they are missing or empty); plus ")+'<code>'+L("已取得稱號","已取得稱號")+'</code>。</li>'
++'<li>'+L("成績分頁第一列是標題，欄位依序：","In each score tab, row 1 is the header; columns: ")+'<code>'+L("歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／DX ✦／DX %／定數／DX 分數","歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／DX ✦／DX %／定數／DX 分數")+'</code>'+L("，一列一張譜面，沒打過的達成率留空。"," — one row per chart; leave achievement blank for unplayed charts.")+'</li>'
 +'<li>'+L("「已取得稱號」第一列是標題：","In 「已取得稱號」, row 1 is the header: ")+'<code>'+L("稀有度／稱號／取得條件／同步時間","稀有度／稱號／取得條件／同步時間")+'</code>'+L("，一列一個已取得稱號（沒有這個分頁也可以，稱號會改用成績推算）。"," — one row per owned title (optional; without it, titles are inferred from scores).")+'</li>'
 +'<li>'+L("試算表共用設定改成「知道連結的任何人」＋「檢視者」，再把連結貼到下面。",
 "Set sharing to “Anyone with the link” + Viewer, then paste the link below.")+'</li></ol>'
@@ -869,7 +869,7 @@ if(focusKind){var again=app.querySelector('[data-in="'+focusKind+'"]');
 if(again&&document.activeElement!==again){again.focus();
 if(selStart!=null){try{again.setSelectionRange(selStart,selStart)}catch(e){}}}}
 prevRenderState=nextState;visitedTabs[state.tab]=true;dataRefreshPending=false}
-function sourceText(){if(SOURCE_KIND==="live")return L("即時抓取自你的試算表「腳本暫存」· ","Live from your sheet · ")+FETCHED_AT;if(SOURCE_KIND==="error")return L("抓不到你的試算表，請確認連結與共用設定（知道連結的任何人・檢視者）","Could not load your sheet; check the link and sharing (Anyone with the link · Viewer)");if(SOURCE_KIND==="empty")return L("尚未連結試算表 — 貼上你的連結後顯示你的成績","No sheet connected yet — paste your link to show your scores");return L("正在抓取你的試算表…","Loading your sheet…")}
+function sourceText(){if(SOURCE_KIND==="live")return L("即時抓取自你的試算表 · ","Live from your sheet · ")+FETCHED_AT;if(SOURCE_KIND==="error")return L("抓不到你的試算表，請確認連結與共用設定（知道連結的任何人・檢視者）","Could not load your sheet; check the link and sharing (Anyone with the link · Viewer)");if(SOURCE_KIND==="empty")return L("尚未連結試算表 — 貼上你的連結後顯示你的成績","No sheet connected yet — paste your link to show your scores");return L("正在抓取你的試算表…","Loading your sheet…")}
 function sourceLine(){var played=SCORES.filter(function(r){return r.achievement!=null}).length.toLocaleString();return'<span>'+esc(sourceText())+(LANG==="en"?' · '+SCORES.length.toLocaleString()+' charts · '+played+' with scores':' · '+SCORES.length.toLocaleString()+' 列 · 有成績 '+played+' 筆')+'</span>'}
 function homeView(){var d=homeData(),plate=state.homePlate,all=d.versions.concat(d.special);
 var pl=PLATES.filter(function(x){return x.key===plate})[0];
@@ -1924,8 +1924,9 @@ timer=setTimeout(function(){ctl.abort()},12000)}
 return fetch(url,opts).then(function(r){
 if(timer)clearTimeout(timer);
 if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
-.then(function(text){apply(parse(parseCSV(text).filter(function(r){
-return r.length>1||(r[0]&&r[0].trim())})))})}
+.then(function(text){var parsed=parse(parseCSV(text).filter(function(r){
+return r.length>1||(r[0]&&r[0].trim())}));
+if(apply)apply(parsed);return parsed})}
 function jsonp(){
 return new Promise(function(resolve,reject){
 var handler="__maimaiLive"+Date.now()+"_"+(++jsonpSeq);
@@ -1934,12 +1935,47 @@ var timer=setTimeout(function(){cleanup();reject(new Error("jsonp timeout"))},15
 function cleanup(){clearTimeout(timer);try{delete window[handler]}catch(e){window[handler]=undefined}
 if(script.parentNode)script.parentNode.removeChild(script)}
 window[handler]=function(data){cleanup();
-try{apply(parse(rowsFromGviz(data)));resolve()}catch(e){reject(e)}};
+try{var parsed=parse(rowsFromGviz(data));if(apply)apply(parsed);resolve(parsed)}catch(e){reject(e)}};
 script.onerror=function(){cleanup();reject(new Error("jsonp load"))};
 script.referrerPolicy="no-referrer";
 script.src=base()+"?tqx=out:json;responseHandler:"+handler+sheet+"&_="+Date.now();
 document.head.appendChild(script)})}
 return fetchCsv().catch(function(){return jsonp()})}
+/* 成績讀取：優先讀 BASIC／ADVANCED／EXPERT／MASTER／Re:MASTER／UTAGE
+   六個難度分頁並合併（欄序與腳本暫存相同：歌曲／分類／版本／譜面／難度／
+   等級／達成率／Rank／FC/AP／Sync／DX ✦／DX %／定數／DX 分數）；任一難度
+   分頁讀不到、為空或內容對不上該難度時整組放棄，fallback 讀腳本暫存。
+   難度欄核對是防 gviz 在分頁不存在時回傳其他分頁內容被誤認成該難度。 */
+function validateDiffRows(name,rows){
+if(!rows||rows.length<2)throw new Error("empty difficulty tab: "+name);
+var header=rows[0].map(function(h){return String(h||"").trim()});
+var si=header.indexOf("歌曲"),di=header.indexOf("難度"),ai=header.indexOf("達成率");
+if(si<0||di<0||ai<0)throw new Error("difficulty header mismatch: "+name);
+var want=name.toUpperCase(),data=0,match=0,mismatch=0;
+rows.slice(1).forEach(function(r){
+if(!r[si]||!String(r[si]).trim())return;
+data++;
+var d=String(r[di]||"").trim().toUpperCase();
+if(!d)return;
+if(d===want||(want==="UTAGE"&&d.indexOf("UTAGE")===0))match++;else mismatch++});
+if(!data||!match||mismatch>Math.max(2,data*0.1))throw new Error("difficulty tab content mismatch: "+name);
+return rows}
+function mergeDiffRows(list){
+var header=[],seen={};
+list.forEach(function(rows){rows[0].forEach(function(h){
+var name=String(h||"").trim();if(name&&!seen[name]){seen[name]=1;header.push(name)}})});
+var out=[header];
+list.forEach(function(rows){
+var trimmed=rows[0].map(function(h){return String(h||"").trim()});
+var idx=header.map(function(name){return trimmed.indexOf(name)});
+rows.slice(1).forEach(function(r){
+out.push(idx.map(function(j){return j>=0&&r[j]!=null?r[j]:""}))})});
+return out}
+function fetchDifficultyScores(){
+var names=["BASIC","ADVANCED","EXPERT","MASTER","Re:MASTER","UTAGE"];
+return Promise.all(names.map(function(name){
+return fetchSheet(name,function(rows){return validateDiffRows(name,rows)},null)}))
+.then(function(list){return scoresFromRows(mergeDiffRows(list))})}
 /* 開頁與手動「重新同步」共用：只重抓成績與稱號，不重新整理整頁；
    state（目前分頁與篩選）不動，render 以 dataRefreshPending 保留捲動位置。
    抓取中狀態列顯示同步中、按鈕停用；成績抓失敗回到快照資料並標示，不白屏。 */
@@ -1952,12 +1988,14 @@ function loadLive(){
 if(syncPending)return;
 if(!SHEET_ID){resetEmpty();return}
 syncPending=true;SYNC_STATE.pending=true;setSyncStatus("syncing");setupError("");
-var scoresDone=fetchSheet("腳本暫存",scoresFromRows,applyLive)
+var scoresDone=fetchDifficultyScores()
+.catch(function(){return fetchSheet("腳本暫存",scoresFromRows,null)})
+.then(function(rows){applyLive(rows)})
 .catch(function(){
 if(!HAS_LIVE){SCORES=EMPTY_SCORES;FETCHED_AT=""}
 SOURCE_KIND="error";SOURCE_LABEL="";setSyncStatus("error");
-setupError(L("抓不到「腳本暫存」分頁。請確認：①連結是你的試算表 ②共用設定是「知道連結的任何人」＋「檢視者」③分頁名正確是「腳本暫存」且第一列有標題（歌曲／分類／版本／譜面／難度／等級／達成率…）。目前顯示空資料，沒有白屏。",
-"Could not load the 「腳本暫存」 tab. Check: (1) the link is your sheet, (2) sharing is Anyone with the link + Viewer, (3) the tab is named 「腳本暫存」 with a header row. Showing empty data meanwhile."));
+setupError(L("抓不到成績分頁。請確認：①連結是你的試算表 ②共用設定是「知道連結的任何人」＋「檢視者」③有 BASIC／ADVANCED／EXPERT／MASTER／Re:MASTER／UTAGE 六個難度分頁，或合併的「腳本暫存」分頁，且第一列有標題（歌曲／分類／版本／譜面／難度／等級／達成率…）。目前顯示空資料，沒有白屏。",
+"Could not load the score tabs. Check: (1) the link is your sheet, (2) sharing is Anyone with the link + Viewer, (3) the sheet has either the six difficulty tabs (BASIC / ADVANCED / EXPERT / MASTER / Re:MASTER / UTAGE) or the combined 「腳本暫存」 tab, each with a header row. Showing empty data meanwhile."));
 dataRefreshPending=true;render()});
 var ownedDone=fetchSheet("已取得稱號",ownedFromRows,applyOwned)
 .catch(function(){OWNED_TITLES=null;/* no owned list: titles fall back to score inference */});
