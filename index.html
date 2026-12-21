@@ -353,7 +353,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.21-2</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.21-3</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -388,7 +388,7 @@ body.innerHTML=
 "This is a public template with no one's scores built in. Paste your own score sheet link and the overview, version progress, all charts, B50 and title search will use your data. The link is stored only in this browser.")+'</p>'
 +'<ol>'
 +'<li>'+L("準備一份試算表（可複製範本表再填），成績分頁二選一即可：分難度的 ","Prepare a sheet (copy the template sheet and fill it in). Scores can live either in the per-difficulty tabs ")+'<code>BASIC</code>／<code>ADVANCED</code>／<code>EXPERT</code>／<code>MASTER</code>／<code>Re:MASTER</code>／<code>UTAGE</code>'+L(" 六個分頁，或合併的 "," or in the combined ")+'<code>'+L("腳本暫存","腳本暫存")+'</code>'+L(" 分頁（網站優先讀難度分頁，讀不到或為空時改讀腳本暫存）；另外再加 "," tab (the site reads the difficulty tabs first and falls back to 「腳本暫存」 when they are missing or empty); plus ")+'<code>'+L("已取得稱號","已取得稱號")+'</code>。</li>'
-+'<li>'+L("成績分頁第一列是標題，欄位依序：","In each score tab, row 1 is the header; columns: ")+'<code>'+L("歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／DX ✦／DX %／定數／DX 分數","歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／DX ✦／DX %／定數／DX 分數")+'</code>'+L("，一列一張譜面，沒打過的達成率留空。"," — one row per chart; leave achievement blank for unplayed charts.")+'</li>'
++'<li>'+L("成績分頁第一列是標題，欄位依序：","In each score tab, row 1 is the header; columns: ")+'<code>'+L("歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／DX ✦／DX %／定數／DX 分數","歌曲／分類／版本／譜面／難度／等級／達成率／Rank／FC/AP／Sync／DX ✦／DX %／定數／DX 分數")+'</code>'+L("，一列一張譜面，沒打過的達成率留空。只列打過的譜面也可以，分類／版本／定數留空時網站會用內建全曲目錄補上。"," — one row per chart; leave achievement blank for unplayed charts. Listing only played charts is fine, and blank category / version / constant are filled in from the site's built-in chart catalog.")+'</li>'
 +'<li>'+L("「已取得稱號」第一列是標題：","In 「已取得稱號」, row 1 is the header: ")+'<code>'+L("稀有度／稱號／取得條件／同步時間","稀有度／稱號／取得條件／同步時間")+'</code>'+L("，一列一個已取得稱號（沒有這個分頁也可以，稱號會改用成績推算）。"," — one row per owned title (optional; without it, titles are inferred from scores).")+'</li>'
 +'<li>'+L("試算表共用設定改成「知道連結的任何人」＋「檢視者」，再把連結貼到下面。",
 "Set sharing to “Anyone with the link” + Viewer, then paste the link below.")+'</li></ol>'
@@ -1832,8 +1832,12 @@ else if(c==="\n"){row.push(field);rows.push(row);row=[];field=""}
 else if(c!=="\r")field+=c}
 if(field!==""||row.length){row.push(field);rows.push(row)}
 return rows}
+/* 成績列解析：接受「只列打過的譜面」的表（公開腳本空表建列就是這種，
+   分類／版本／定數整欄空白，列數也遠少於全曲）；分類／版本／定數之後
+   由 mergeLive 用內建全曲目錄補齊，所以這裡不要求列數、版本種類或
+   每個難度的列數，只擋標題對不上、難度欄不像成績表這類讀錯分頁。 */
 function scoresFromRows(rows){
-if(rows.length<100)throw new Error("too few rows");
+if(!rows||rows.length<2)throw new Error("too few rows");
 var header=rows[0].map(function(h){return h.trim()});
 function idx(names){for(var i=0;i<names.length;i++){var j=header.indexOf(names[i]);if(j>=0)return j}return -1}
 var col={song:idx(["歌曲","song"]),category:idx(["分類","category"]),version:idx(["版本","version"]),
@@ -1841,19 +1845,19 @@ chart:idx(["譜面","chart"]),difficulty:idx(["難度","difficulty"]),level:idx(
 achievement:idx(["達成率","achievement"]),rank:idx(["Rank","rank"]),fc:idx(["FC/AP","fc"]),
 sync:idx(["Sync","sync"]),dxStar:idx(["DX ✦","dxStar"]),constant:idx(["定數","constant"])};
 if(col.song<0||col.achievement<0||col.difficulty<0)throw new Error("header mismatch: "+header.join("/"));
-var out=rows.slice(1).filter(function(r){return r[col.song]&&r[col.song].trim()}).map(function(r){
+/* 曲名是 #ERROR! 等錯誤值的是舊腳本把 +♂ 寫成公式的殘留，認不出是哪首，直接略過 */
+var out=rows.slice(1).filter(function(r){return r[col.song]&&r[col.song].trim()&&!/^#(ERROR|REF|VALUE|NAME|DIV|N\/A)/.test(r[col.song].trim())}).map(function(r){
 function g(k){return col[k]>=0?(r[col[k]]||"").trim():""}
 return{song:g("song"),category:g("category"),version:g("version"),chart:g("chart"),difficulty:g("difficulty"),
 level:g("level"),achievement:num(g("achievement")),rank:g("rank"),fc:g("fc"),sync:g("sync"),
 constant:num(g("constant")),dxStar:g("dxStar")}});
-if(out.length<1000)throw new Error("too few data rows");
+if(!out.length)throw new Error("no data rows");
 var played=out.filter(function(r){return r.achievement!=null});
 var maxAch=played.reduce(function(m,r){return Math.max(m,r.achievement)},0);
 if(played.length&&maxAch<=2.1)played.forEach(function(r){r.achievement*=100});
-var vers={},diffs={};
-out.forEach(function(r){vers[r.version]=1;diffs[r.difficulty]=(diffs[r.difficulty]||0)+1});
-if(out.length<1000||Object.keys(vers).length<10||
-["BASIC","ADVANCED","EXPERT","MASTER"].some(function(d){return (diffs[d]||0)<100})){
+var KNOWN_DIFF={BASIC:1,ADVANCED:1,EXPERT:1,MASTER:1,"Re:MASTER":1,UTAGE:1};
+var knownDiff=out.filter(function(r){return KNOWN_DIFF[r.difficulty]||r.difficulty.indexOf("UTAGE")===0}).length;
+if(knownDiff<out.length*0.8||(!played.length&&out.length<1000)){
 throw new Error("live data sanity check failed: "+out.length+" rows, "+played.length+" played")}
 return dedupeScores(out)}
 /* 已取得稱號 tab: 稀有度/稱號/取得條件/同步時間, one row per owned title.
@@ -1891,12 +1895,45 @@ render();preloadArt();
 function base(){return "https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq"}
 var jsonpSeq=0;
 var HAS_LIVE=false;
-function mergeLive(rows){EMPTY_SCORES.forEach(function(r){r.achievement=null;r.rank="";r.fc="";r.sync="";r.dxStar=""});var byKey={};
-EMPTY_SCORES.forEach(function(r){byKey[normSongKey(r.song)+"|"+r.chart+"|"+r.version+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?r.level:"")]=r});
-var extra=[];
-rows.forEach(function(r){var k=normSongKey(r.song)+"|"+r.chart+"|"+r.version+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?r.level:"");
-var baseRow=byKey[k];
-if(baseRow){baseRow.achievement=r.achievement;baseRow.rank=r.rank;baseRow.fc=r.fc;baseRow.sync=r.sync;baseRow.dxStar=r.dxStar;
+/* 把抓到的成績疊到內建全曲目錄上：目錄提供分類／版本／定數／等級，
+   表格只覆寫成績欄位（表格有填定數／分類時才覆寫）。
+   對照先用曲名＋譜面＋版本＋難度（UTAGE 再加等級）；只列打過譜面的表
+   版本整欄空白、UTAGE 等級可能少了「?」，對不到時改用曲名＋譜面＋難度
+   （UTAGE 用去掉「?」的等級）找目錄列，同名多列時用等級／定數挑，
+   再不行挑還沒被對照過的第一列。 */
+function mergeLive(rows){EMPTY_SCORES.forEach(function(r){r.achievement=null;r.rank="";r.fc="";r.sync="";r.dxStar=""});
+function lv(r){return String(r.level||"").replace(/\?$/,"")}
+var byKey={},bySongDiff={},bySongChartDiff={};
+EMPTY_SCORES.forEach(function(r){
+byKey[normSongKey(r.song)+"|"+r.chart+"|"+r.version+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?lv(r):"")]=r;
+var k2=normSongKey(r.song)+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?lv(r):"");
+(bySongDiff[k2]=bySongDiff[k2]||[]).push(r);
+var k3=normSongKey(r.song)+"|"+r.chart+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?lv(r):"");
+(bySongChartDiff[k3]=bySongChartDiff[k3]||[]).push(r);
+if(r.difficulty==="UTAGE"){
+(bySongDiff[normSongKey(r.song)+"|UTAGE|"]=bySongDiff[normSongKey(r.song)+"|UTAGE|"]||[]).push(r);
+(bySongChartDiff[normSongKey(r.song)+"|"+r.chart+"|UTAGE|"]=bySongChartDiff[normSongKey(r.song)+"|"+r.chart+"|UTAGE|"]||[]).push(r)}});
+var used=new Set(),extra=[];
+function pick(cands,r){
+if(!cands||!cands.length)return null;
+var free=cands.filter(function(c){return !used.has(c)});
+var pool=free.length?free:cands;
+if(pool.length===1)return pool[0];
+var byLevel=pool.filter(function(c){return r.level&&lv(c)===lv(r)});
+if(byLevel.length===1)return byLevel[0];
+if(byLevel.length)pool=byLevel;
+var byConst=pool.filter(function(c){return r.constant!=null&&c.constant===r.constant});
+if(byConst.length)return byConst[0];
+return pool[0]}
+rows.forEach(function(r){
+var baseRow=byKey[normSongKey(r.song)+"|"+r.chart+"|"+r.version+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?lv(r):"")];
+if(!baseRow||used.has(baseRow)){
+baseRow=pick(bySongChartDiff[normSongKey(r.song)+"|"+r.chart+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?lv(r):"")],r)
+||pick(bySongDiff[normSongKey(r.song)+"|"+r.difficulty+"|"+(r.difficulty==="UTAGE"?lv(r):"")],r)
+||(r.difficulty==="UTAGE"?(pick(bySongChartDiff[normSongKey(r.song)+"|"+r.chart+"|UTAGE|"],r)
+||pick(bySongDiff[normSongKey(r.song)+"|UTAGE|"],r)):null)}
+if(baseRow){used.add(baseRow);
+baseRow.achievement=r.achievement;baseRow.rank=r.rank;baseRow.fc=r.fc;baseRow.sync=r.sync;baseRow.dxStar=r.dxStar;
 if(r.constant!=null)baseRow.constant=r.constant;if(r.category)baseRow.category=r.category}
 else extra.push(r)});
 return dedupeScores(EMPTY_SCORES.concat(extra))}
@@ -1906,15 +1943,22 @@ SOURCE_KIND="live";SOURCE_LABEL="";setupError("");var det=document.getElementByI
 setSyncStatus("live",String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+":"+String(now.getSeconds()).padStart(2,"0"));
 dataRefreshPending=true;render()}
 function applyOwned(data){OWNED_TITLES=data;dataRefreshPending=true;render()}
+/* headers=1：第一列當標題。不能用 headers=0——同步腳本寫的難度分頁
+   等級／達成率／DX ✦／DX %／定數是數字儲存格，gviz 會依欄位型別把
+   數字欄裡的標題文字（「達成率」等）整格丟掉，標題對不上就整組讀取
+   失敗；headers=1 時標題完整回傳（CSV 第一列即標題、JSON 放在
+   table.cols 的 label，rows 只剩資料列，所以下面要把 label 補回第一列）。 */
 function rowsFromGviz(data){
 if(!data||data.status!=="ok"||!data.table||!data.table.rows)throw new Error("gviz status");
-return data.table.rows.map(function(r){
+var header=(data.table.cols||[]).map(function(c){return c&&c.label?String(c.label):""});
+var rows=data.table.rows.map(function(r){
 return (r.c||[]).map(function(cell){
 if(cell==null)return "";
 var v=cell.f!=null?cell.f:cell.v;
-return v==null?"":String(v)})})}
+return v==null?"":String(v)})});
+return [header].concat(rows)}
 function fetchSheet(name,parse,apply){
-var sheet="&headers=0&sheet="+encodeURIComponent(name);
+var sheet="&headers=1&sheet="+encodeURIComponent(name);
 function fetchCsv(){
 var url=base()+"?tqx=out:csv"+sheet+"&_="+Date.now();
 var opts={cache:"no-store",mode:"cors",credentials:"omit",referrerPolicy:"no-referrer"};
@@ -1947,7 +1991,7 @@ return fetchCsv().catch(function(){return jsonp()})}
    分頁讀不到、為空或內容對不上該難度時整組放棄，fallback 讀腳本暫存。
    難度欄核對是防 gviz 在分頁不存在時回傳其他分頁內容被誤認成該難度。 */
 function validateDiffRows(name,rows){
-if(!rows||rows.length<2)throw new Error("empty difficulty tab: "+name);
+if(!rows||!rows.length)throw new Error("empty difficulty tab: "+name);
 var header=rows[0].map(function(h){return String(h||"").trim()});
 var si=header.indexOf("歌曲"),di=header.indexOf("難度"),ai=header.indexOf("達成率");
 if(si<0||di<0||ai<0)throw new Error("difficulty header mismatch: "+name);
@@ -1958,7 +2002,9 @@ data++;
 var d=String(r[di]||"").trim().toUpperCase();
 if(!d)return;
 if(d===want||(want==="UTAGE"&&d.indexOf("UTAGE")===0))match++;else mismatch++});
-if(!data||!match||mismatch>Math.max(2,data*0.1))throw new Error("difficulty tab content mismatch: "+name);
+/* 只列打過譜面的表，沒打過的難度（Re:MASTER／UTAGE 常見）會是只有
+   標題的空分頁：標題對得上就當空清單接受，不整組放棄去 fallback。 */
+if(data&&(!match||mismatch>Math.max(2,data*0.1)))throw new Error("difficulty tab content mismatch: "+name);
 return rows}
 function mergeDiffRows(list){
 var header=[],seen={};
