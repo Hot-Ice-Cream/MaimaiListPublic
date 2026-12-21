@@ -353,7 +353,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.21-3</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.22-1</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -493,6 +493,12 @@ var VERSIONS=[
 var NEW_VERSIONS={"CiRCLE":1,"CiRCLE PLUS":1};
 var DIFFS=["BASIC","ADVANCED","EXPERT","MASTER"];
 function versionRows(v){return SCORES.filter(function(r){return v.versions.indexOf(r.version)>=0&&DIFFS.indexOf(r.difficulty)>=0&&!(v.key==="真"&&r.song==="ジングルベル")})}
+/* 舞進度（舞牌）＝FiNALE 以前 STD 譜全曲 BASIC～MASTER，加上 maimai DX 以前
+   就存在的 Re:MASTER（舊框既有白譜 62 首，含 39／妄想感傷代償連盟／ヒバナ）。
+   DX 譜與 DX 時代追加的白譜都不算；復活曲前前前世不計入舞牌。 */
+var MAI_VERSIONS={"maimai":1,"maimai PLUS":1,"GreeN":1,"GreeN PLUS":1,"ORANGE":1,"ORANGE PLUS":1,"PiNK":1,"PiNK PLUS":1,"MURASAKi":1,"MURASAKi PLUS":1,"MiLK":1,"MiLK PLUS":1,"FiNALE":1};
+var MAI_REM={};["PANDORA PARADOXXX","QZKago Requiem","Schwarzschild","the EmpErroR","Alea jacta est!","Garakuta Doll Play","In Chaos","雷切-RAIKIRI-","ガラテアの螺旋","Fragrance","AMAZING MIGHTYYYY!!!!","FFT","ナイト・オブ・ナイツ","Panopticon","Beat Of Mind","ジングルベル","ロストワンの号哭","カゲロウデイズ","Sun Dance","患部で止まってすぐ溶ける～狂気の優曇華院","Burning Hearts ～炎のANGEL～","CYBER Sparks","立ち入り禁止","花と、雪と、ドラムンベース。","Crush On You","Danza zandA","インビジブル","最終鬼畜妹フランドール・S","緋色のDance","39","Blew Moon","Endless World","隠然","Bad Apple!! feat.nomico","Save This World νMIX","クレイジークレイジーダンサーズ","サドマミホリック","マトリョシカ","ロキ","ロミオとシンデレラ","ワールズエンド・ダンスホール","結ンデ開イテ羅刹ト骸","Rooftop Run: Act1","Tell Your World","ってゐ！ ～えいえんてゐVer～","はやくそれになりたい！","エピクロスの虹はもう見えない","ヒバナ","妄想感傷代償連盟","檄！帝国華撃団(改)","からくりピエロ","洗脳","ナイトメア☆パーティーナイト","City Escape: Act1","Future","Starlight Disco","いーあるふぁんくらぶ","だんだん早くなる","明星ロケット","若い力 -SEGA HARD GIRLS MIX-","Living Universe","ZIGG-ZAGG"].forEach(function(n){MAI_REM[n]=1});
+function maiRows(){return SCORES.filter(function(r){return r.chart==="STD"&&MAI_VERSIONS[r.version]&&r.song!=="前前前世"&&(DIFFS.indexOf(r.difficulty)>=0||(r.difficulty==="Re:MASTER"&&MAI_REM[r.song]))})}
 function coeff(a){if(a>=100.5)return 22.4;if(a===100.4999)return 22.2;if(a>=100)return 21.6;if(a===99.9999)return 21.4;if(a>=99.5)return 21.1;if(a>=99)return 20.8;if(a===98.9999)return 20.6;if(a>=98)return 20.3;if(a>=97)return 20.0;if(a===96.9999)return 17.6;if(a>=94)return 16.8;if(a>=90)return 15.2;if(a>=80)return 13.6;if(a===79.9999)return 12.8;if(a>=75)return 12.0;if(a>=70)return 11.2;if(a>=60)return 9.6;if(a>=50)return 8.0;if(a>=40)return 6.4;if(a>=30)return 4.8;if(a>=20)return 3.2;if(a>=10)return 1.6;return 0}
 function playRating(r){if(r.achievement==null||r.constant==null||r.difficulty==="UTAGE")return 0;var ach=Math.min(r.achievement,100.5);return Math.floor(r.constant*coeff(r.achievement)*(ach/100))+((r.fc==="AP"||r.fc==="AP+")?1:0)}
 function isSSS(r){return r.achievement!=null&&((r.achievement>=100&&r.achievement<=101)||r.achievement>=200)}
@@ -508,10 +514,9 @@ var oldNext=(rated.filter(function(x){return!NEW_VERSIONS[x.r.version]})[35]||{}
 function pack(x){return{song:x.r.song,version:x.r.version,chart:x.r.chart,difficulty:x.r.difficulty,level:x.r.level,constant:x.r.constant||0,achievement:x.r.achievement||0,fc:x.r.fc,sync:x.r.sync,rating:x.rating}}
 return{total:fresh.concat(old).reduce(function(s,x){return s+x.rating},0),freshTotal:fresh.reduce(function(s,x){return s+x.rating},0),oldTotal:old.reduce(function(s,x){return s+x.rating},0),fresh:fresh.map(pack),old:old.map(pack),freshFloor:fresh.length?fresh[fresh.length-1].rating:0,oldFloor:old.length?old[old.length-1].rating:0,freshNext:freshNext,oldNext:oldNext}}
 function homeData(){var b=b50();var versions=VERSIONS.map(function(v){var vr=versionRows(v);var songs={};vr.forEach(function(r){songs[normSongKey(r.song)+"|"+r.chart]=1});return{key:v.key,label:v.label,songs:Object.keys(songs).length,progress:progress(vr)}});
-var remKeys={};SCORES.filter(function(r){return r.difficulty==="Re:MASTER"}).forEach(function(r){remKeys[r.song+"|"+r.chart]=1});
-var rem=SCORES.filter(function(r){return remKeys[r.song+"|"+r.chart]});
+var rem=maiRows();var remSongs={};rem.forEach(function(r){remSongs[normSongKey(r.song)+"|"+r.version]=1});
 var utage=SCORES.filter(function(r){return r.difficulty==="UTAGE"});
-return{rating:b.total,freshTotal:b.freshTotal,oldTotal:b.oldTotal,versions:versions,special:[{key:"舞",label:L("舞進度（全譜面）","舞 · All Charts"),songs:Object.keys(remKeys).length,progress:progress(rem)},{key:"宴会場",label:"ex. U·TA·GE",songs:utage.length,progress:progress(utage)}]}}
+return{rating:b.total,freshTotal:b.freshTotal,oldTotal:b.oldTotal,versions:versions,special:[{key:"舞",label:L("舞進度（全譜面）","舞 · All Charts"),songs:Object.keys(remSongs).length,progress:progress(rem)},{key:"宴会場",label:"ex. U·TA·GE",songs:utage.length,progress:progress(utage)}]}}
 function normTitle(s){return s.toLowerCase().replace(/腦/g,"脳").replace(/[\[]*[\]】]/g,"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/［/g,"[").replace(/］/g,"]").replace(/（/g,"(").replace(/）/g,")").replace(/～/g,"~").replace(/\s+/g,"")}
 function artistOf(song){return DATA.artists[normTitle(song)]||""}
 function aliasesOf(song){return DATA.aliases.exact[song]||DATA.aliases.norm[normTitle(song)]||""}
@@ -890,12 +895,12 @@ return'<section class="card"><div style="display:flex;flex-wrap:nowrap;align-ite
 +'<h2 style="margin:20px 0 8px;font-size:18px;font-weight:900">'+L("版本牌子進度","Version Plate Progress")+'</h2>'
 +segmented("home-plate",PLATES,plate)
 +'<div class="xf" data-xf="home-tiles"><div class="tiles">'+tiles+'</div></div>'
-+'<p class="note">'+L("将＝SSS（達成率 100% 以上）、極＝FC、神＝AP、舞舞＝FDX。進度分母為該版本 BASIC～MASTER 譜面數（舞進度為有白譜的歌之全譜面、U·TA·GE 為 UTAGE 宴譜）。","将 = SSS (achievement 100%+), 極 = FC, 神 = AP, 舞舞 = FDX. Totals count each version's BASIC–MASTER charts (舞 covers all charts of songs with a Re:MASTER chart; U·TA·GE covers UTAGE charts).")
++'<p class="note">'+L("将＝SSS（達成率 100% 以上）、極＝FC、神＝AP、舞舞＝FDX。進度分母為該版本 BASIC～MASTER 譜面數（舞進度為 FiNALE 以前 STD 全譜面 BASIC～MASTER＋舊框既有白譜，DX 譜與 DX 時代追加白譜不計、U·TA·GE 為 UTAGE 宴譜）。","将 = SSS (achievement 100%+), 極 = FC, 神 = AP, 舞舞 = FDX. Totals count each version's BASIC–MASTER charts (舞 covers all pre-FiNALE STD charts BASIC–MASTER plus the Re:MASTER charts that existed before maimai DX; DX charts and DX-era Re:MASTER additions excluded; U·TA·GE covers UTAGE charts).")
 +(plate==="sss"?'<span style="font-weight:700;color:#dc2626">'+L("注意：真代沒有将名牌版，真代的将（SSS）數字僅供參考。","Note: maimai / PLUS has no 将 plate; its 将 (SSS) count is for reference only.")+'</span>':"")
 +L("點任一版本看總覽與各難度明細。","Tap a version for its overview and per-difficulty details.")+'</p>'}
 /* ---------- version ---------- */
 function versionData(key){var label,sel;
-if(key==="舞"){label=L("舞進度（全譜面）","舞 · All Charts");var remKeys={};SCORES.filter(function(r){return r.difficulty==="Re:MASTER"}).forEach(function(r){remKeys[r.song+"|"+r.chart]=1});sel=SCORES.filter(function(r){return remKeys[r.song+"|"+r.chart]})}
+if(key==="舞"){label=L("舞進度（全譜面）","舞 · All Charts");sel=maiRows()}
 else if(key==="宴会場"){label="ex. U·TA·GE";sel=SCORES.filter(function(r){return r.difficulty==="UTAGE"})}
 else{var v=VERSIONS.filter(function(x){return x.key===key})[0];label=v.key==="真"?v.label:versionName(v.key)+" · "+v.label;sel=versionRows(v)}
 var grouped={},orderKeys=[];
