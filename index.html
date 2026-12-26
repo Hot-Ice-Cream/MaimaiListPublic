@@ -354,7 +354,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.26-1</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-1</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -1251,7 +1251,7 @@ function jacketSrc(song){return DATA.jackets[song]||null}
 function remoteJacketSrc(song,category){if(typeof JACKET_REMOTE==="undefined"||!song)return null;var h=(category&&JACKET_REMOTE[song+"|"+category])||JACKET_REMOTE[song];return h?"https://shama.dxrating.net/images/cover/v2/"+h+".jpg":null}
 /* 全曲格子曲繪載入失敗時移除圖片，退回分類色漸層底與 ghost 字 */
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.classList.contains("jacket")&&t.closest&&t.closest(".alltile"))t.remove()},true);
-function b50Tile(x,index){var jacket=jacketSrc(x.song),color=DIFF_COLOR[x.difficulty]||"#9b4dff",chipC=b50DiffChip(x.difficulty);
+function b50Tile(x,index){var jacket=jacketSrc(x.song)||remoteJacketSrc(x.song,x.category),color=DIFF_COLOR[x.difficulty]||"#9b4dff",chipC=b50DiffChip(x.difficulty);
 var ach=x.achievement.toFixed(4),intPart=ach.split(".")[0],dec=ach.split(".")[1];
 var decHtml=[7.7,6.8,5.9,5.0].map(function(size,di){return'<span style="font-size:'+size+'cqw">'+(di===0?".":"")+dec[di]+'</span>'}).join("");
 return'<article class="b50tile">'
@@ -1309,7 +1309,7 @@ ctx.fillText("新曲 B15 "+d.freshTotal.toLocaleString()+"　舊曲 B35 "+d.oldT
 ctx.font="400 24px Verdana, sans-serif";ctx.fillText(FETCHED_AT||"",pad,216);
 function loadImg(src){return new Promise(function(res){var img=new Image(),settled=false;function fin(v){if(!settled){settled=true;res(v)}}img.crossOrigin="anonymous";img.onload=function(){fin(img)};img.onerror=function(){fin(null)};setTimeout(function(){fin(null)},8000);img.src=src})}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-var needed=[];d.fresh.concat(d.old).forEach(function(x){var s=jacketSrc(x.song);if(s&&needed.indexOf(s)<0)needed.push(s)});
+var needed=[];d.fresh.concat(d.old).forEach(function(x){var s=jacketSrc(x.song)||remoteJacketSrc(x.song,x.category);if(s&&needed.indexOf(s)<0)needed.push(s)});
 [CHART_ICON.DX,CHART_ICON.STD].forEach(function(s){if(needed.indexOf(s)<0)needed.push(s)});
 var cache={};
 Promise.all(needed.map(function(src){return loadImg(src).then(function(img){cache[src]=img})})).then(function(){
@@ -1324,7 +1324,7 @@ w+=ctx.measureText("."+x.constant.toFixed(1).split(".")[1]).width+.7*u;if(w>max)
 function drawSection(title,list,top){ctx.fillStyle="#fff";ctx.font="900 36px Verdana, sans-serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
 ctx.fillText(title,pad,top+42);
 list.forEach(function(x,i){var tx=pad+(i%cols)*(tileW+gap),ty=top+sectionH+Math.floor(i/cols)*(tileH+gap);
-var img=jacketSrc(x.song)?cache[jacketSrc(x.song)]:null;
+var _js=jacketSrc(x.song)||remoteJacketSrc(x.song,x.category);var img=_js?cache[_js]:null;
 ctx.save();roundRect(tx,ty,tileW,tileH,16);ctx.clip();ctx.fillStyle="#23232e";ctx.fillRect(tx,ty,tileW,tileH);
 if(img){try{ctx.filter="saturate(0.65) brightness(0.78)"}catch(e){}ctx.drawImage(img,tx,ty,tileW,tileH);try{ctx.filter="none"}catch(e){}}
 else{ctx.fillStyle=DIFF_COLOR[x.difficulty]||"#9b4dff";ctx.globalAlpha=.3;ctx.fillRect(tx,ty,tileW,tileH);ctx.globalAlpha=1}
