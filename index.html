@@ -354,7 +354,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.27-2</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-3</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -462,7 +462,7 @@ function toScore(a){return{song:a[0],category:a[1],version:a[2],chart:a[3],diffi
 /* みくみくにしてあげる♪ 與 …♪【してやんよ】是同一首歌的曲名異寫
    （BAS/ADV 只在前者、EXP/MAS 兩名都有），對照與分組時視為同一首，避免重複計。 */
 function normSongKey(s){return String(s).toLowerCase().replace(/腦/g,"脳").replace("みくみくにしてあげる♪【してやんよ】","みくみくにしてあげる♪")
-.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/［/g,"[").replace(/］/g,"]")
+.replace(/[’‘]/g,"'").replace(/[“”"]/g,"").replace(/［/g,"[").replace(/］/g,"]")
 .replace(/（/g,"(").replace(/）/g,")").replace(/～/g,"~").replace(/\s+/g,"")}
 function dedupeScores(rows){
 var seen={},out=[];
@@ -536,7 +536,7 @@ function homeData(){var b=b50();var versions=VERSIONS.map(function(v){var vr=ver
 var rem=maiRows();var remSongs={};rem.forEach(function(r){remSongs[normSongKey(r.song)+"|"+r.version]=1});
 var utage=SCORES.filter(function(r){return r.difficulty==="UTAGE"});
 return{rating:b.total,freshTotal:b.freshTotal,oldTotal:b.oldTotal,versions:versions,special:[{key:"舞",label:L("舞進度（全譜面）","舞 · All Charts"),songs:Object.keys(remSongs).length,progress:progress(rem)},{key:"宴会場",label:"ex. U·TA·GE",songs:utage.length,progress:progress(utage)}]}}
-function normTitle(s){return s.toLowerCase().replace(/腦/g,"脳").replace(/[\[]*[\]】]/g,"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/［/g,"[").replace(/］/g,"]").replace(/（/g,"(").replace(/）/g,")").replace(/～/g,"~").replace(/\s+/g,"")}
+function normTitle(s){return s.toLowerCase().replace(/腦/g,"脳").replace(/[\[]*[\]】]/g,"").replace(/[’‘]/g,"'").replace(/[“”"]/g,"").replace(/［/g,"[").replace(/］/g,"]").replace(/（/g,"(").replace(/）/g,")").replace(/～/g,"~").replace(/\s+/g,"")}
 function artistOf(song){return DATA.artists[normTitle(song)]||""}
 function aliasesOf(song){return DATA.aliases.exact[song]||DATA.aliases.norm[normTitle(song)]||""}
 function aliasesOfField(f){var seen={},out=[];f.split(/[/、]/).forEach(function(p){var a=aliasesOf(p.trim());if(a&&!seen[a]){seen[a]=1;out.push(a)}});return out.join(" ")}
@@ -926,7 +926,7 @@ var grouped={},orderKeys=[];
 sel.forEach(function(r,idx){var k=key==="宴会場"?"utage|"+idx:normSongKey(r.song)+"|"+r.chart+"|"+r.version;if(!grouped[k]){grouped[k]=[];orderKeys.push(k)}grouped[k].push(r)});
 var order=DIFFS.concat(["Re:MASTER","UTAGE"]);
 var songs=orderKeys.map(function(k){var rs=grouped[k].slice().sort(function(a,b){return order.indexOf(a.difficulty)-order.indexOf(b.difficulty)});var f=rs[0];
-var disp=f.song.replace(/腦/g,"脳").replace(/[“”]/g,'"');
+var disp=f.song.replace(/腦/g,"脳").replace(/[“”"]/g,"");
 return{song:disp,artist:artistOf(f.song),aliases:aliasesOf(f.song),category:f.category,chart:f.chart,version:f.version,buddy:rs.some(isBuddyChart),charts:rs}});
 var diffs=key==="舞"?DIFFS.concat(["Re:MASTER"]):key==="宴会場"?["UTAGE"]:DIFFS;
 return{key:key,label:label,progress:progress(sel),byDifficulty:diffs.map(function(d){return{difficulty:d,progress:progress(sel.filter(function(r){return r.difficulty===d}))}}),songs:songs}}
@@ -1023,7 +1023,7 @@ if(!grouped[k]){grouped[k]=[];orderKeys.push(k)}grouped[k].push(r)});
 var cards=orderKeys.map(function(k){
 var rs=grouped[k].slice().sort(function(a,b){return order.indexOf(a.difficulty)-order.indexOf(b.difficulty)});
 var f=rs[0],utage=f.difficulty==="UTAGE",buddy=rs.some(isBuddyChart);
-return{song:f.song.replace(/腦/g,"脳").replace(/[“”]/g,'"'),rawSong:f.song,artist:artistOf(f.song),aliases:aliasesOf(f.song),
+return{song:f.song.replace(/腦/g,"脳").replace(/[“”"]/g,""),rawSong:f.song,artist:artistOf(f.song),aliases:aliasesOf(f.song),
 category:f.category,version:f.version,versionKey:versionKeyOf(f.version),chart:f.chart,utage:utage,buddy:buddy,
 type:buddy?"BUDDY":utage?"UTAGE":f.chart,charts:rs}});
 allCacheSrc=SCORES;allCacheCards=cards;return cards}
@@ -1477,7 +1477,7 @@ function normOwnedTitle(s){s=String(s==null?"":s);
 if(s.normalize)s=s.normalize("NFKC");
 return s.toLowerCase()
 .replace(/[腦號樂氣劍擊戰關靈龜國學畫說讀寫圖點錢賣條壞勵勸勞應讓帶歲歷廣廳櫻龍歡靜搖轉歸邊鄉區藝戲臺觀眾聽覺觸淨亂齊滿輕壓麵圓裡鐵綠黃來]/g,function(c){return TITLE_KANJI[c]||c})
-.replace(/[’‘`´]/g,"'").replace(/[“”]/g,'"')
+.replace(/[’‘`´]/g,"'").replace(/[“”"]/g,"")
 .replace(/[〜～~]/g,"~").replace(/[‐‑‒–—―−]/g,"-")
 .replace(/…/g,"...").replace(/‥/g,"..")
 .replace(/[♫♬]/g,"♪").replace(/[♥❤]/g,"♡")
@@ -1577,7 +1577,7 @@ return charts.some(function(r){return chartMeets(r,req)})}
 var SONG_KANJI={"腦": "脳", "號": "号", "樂": "楽", "氣": "気", "劍": "剣", "擊": "撃", "戰": "戦", "關": "関", "靈": "霊", "龜": "亀", "國": "国", "學": "学", "畫": "画", "說": "説", "讀": "読", "寫": "写", "圖": "図", "點": "点", "錢": "銭", "賣": "売", "條": "条", "壞": "壊", "勵": "励", "勸": "勧", "勞": "労", "應": "応", "讓": "譲", "帶": "帯", "歲": "歳", "歷": "歴", "廣": "広", "廳": "庁", "櫻": "桜", "龍": "竜", "歡": "歓", "靜": "静", "搖": "揺", "轉": "転", "歸": "帰", "邊": "辺", "鄉": "郷", "區": "区", "藝": "芸", "戲": "戯", "臺": "台", "觀": "観", "眾": "衆", "聽": "聴", "覺": "覚", "觸": "触", "淨": "浄", "亂": "乱", "齊": "斉", "滿": "満", "輕": "軽", "壓": "圧", "麵": "麺", "圓": "円", "裡": "里", "鐵": "鉄", "綠": "緑", "黃": "黄", "來": "来", "聲": "声", "稅": "税", "蟲": "虫", "戀": "恋", "會": "会", "盜": "盗", "體": "体", "廚": "厨", "變": "変", "顏": "颜", "鹽": "塩", "舊": "旧", "萬": "万", "惡": "悪", "醫": "医", "圍": "囲", "榮": "栄", "奧": "奥", "假": "仮", "價": "価", "繪": "絵", "擴": "拡", "犧": "犠", "據": "拠", "舉": "挙", "虛": "虚", "曉": "暁", "勳": "勲", "薰": "薫", "惠": "恵", "揭": "掲", "攜": "携", "繼": "継", "莖": "茎", "螢": "蛍", "縣": "県", "險": "険", "顯": "顕", "驗": "験", "嚴": "厳", "恆": "恒", "鑛": "鉱", "濟": "済", "劑": "剤", "齋": "斎", "碎": "砕", "雜": "雑", "參": "参", "產": "産", "絲": "糸", "辭": "辞", "濕": "湿", "實": "実", "釋": "釈", "壽": "寿", "收": "収", "從": "従", "澀": "渋", "獸": "獣", "縱": "縦", "肅": "粛", "處": "処", "敘": "叙", "燒": "焼", "稱": "称", "證": "証", "乘": "乗", "剩": "剰", "狀": "状", "疊": "畳", "繩": "縄", "壤": "壌", "釀": "醸", "寢": "寝", "眞": "真", "愼": "慎", "盡": "尽", "醉": "酔", "隨": "随", "髓": "髄", "數": "数", "攝": "摂", "竊": "窃", "專": "専", "淺": "浅", "潛": "潜", "纖": "繊", "禪": "禅", "總": "総", "騷": "騒", "增": "増", "臟": "臓", "屬": "属", "續": "続", "墮": "堕", "滯": "滞", "澤": "沢", "擔": "担", "單": "単", "癡": "痴", "遲": "遅", "晝": "昼", "鑄": "鋳", "徵": "徴", "懲": "懲", "敕": "勅", "鎭": "鎮", "遞": "逓", "傳": "伝", "黨": "党", "燈": "灯", "鬥": "闘", "獨": "独", "屆": "届", "貳": "弐", "廢": "廃", "拜": "拝", "麥": "麦", "發": "発", "髮": "髪", "蠻": "蛮", "祕": "秘", "濱": "浜", "貧": "貧", "拂": "払", "佛": "仏", "辨": "弁", "步": "歩", "穗": "穂", "寶": "宝", "豐": "豊", "沒": "没", "譯": "訳", "藥": "薬", "餘": "余", "與": "与", "譽": "誉", "樣": "様", "謠": "謡", "賴": "頼", "覽": "覧", "兩": "両", "獵": "猟", "淚": "涙", "壘": "塁", "禮": "礼", "齡": "齢", "爐": "炉", "樓": "楼", "灣": "湾"};
 function songNormKey(x){x=String(x);if(x.normalize)x=x.normalize("NFKC");
 return x.toLowerCase().split("").map(function(c){return SONG_KANJI[c]||c}).join("")
-.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[〜～]/g,"~").replace(/[\s　]+/g,"")}
+.replace(/[’‘]/g,"'").replace(/[“”"]/g,"").replace(/[〜～]/g,"~").replace(/[\s　]+/g,"")}
 var catBySong={},normCatBySong={},normSongName={};
 SCORES.forEach(function(r){if(!catBySong[r.song])catBySong[r.song]=r.category});
 Object.keys(catBySong).forEach(function(name){var k=songNormKey(name);
