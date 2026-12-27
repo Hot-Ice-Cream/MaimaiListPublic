@@ -354,7 +354,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.27-12</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-13</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -1976,7 +1976,7 @@ if(window.__maimaiRating){try{var calc=b50().total,off=parseInt(String(window.__
 window.__maimaiVerify=calc===off?L("Rating 驗證一致","Rating verified"):L("Rating 不一致：網站計算 ","Rating mismatch: calculated ")+calc+L("／官方 "," / official ")+off+L("（差 "," (diff ")+(calc-off)+L("，可能定數版本差異或新歌未入目錄）",")")}catch(e){}}
 if(window.__maimaiVerify&&window.__maimaiVerify.indexOf("不一致")>=0||window.__maimaiVerify&&window.__maimaiVerify.indexOf("mismatch")>=0){
  var calc2=b50().total,off2=parseInt(String(window.__maimaiRating).replace(/[^0-9]/g,""),10);
- var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-12";
+ var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-13";
  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
  ov.innerHTML='<div style="background:var(--card,#222);color:inherit;padding:20px;border-radius:12px;max-width:90vw"><h3>Rating 不一致</h3><pre style="white-space:pre-wrap">'+report+'</pre><p>可能原因：定數版本差異或新歌未入目錄。</p><input id="gsb-nick" placeholder="回報者暱稱/聯絡方式（選填）" style="display:block;width:100%;margin:6px 0"><textarea id="gsb-note" placeholder="補充說明（選填）" style="display:block;width:100%;margin:6px 0"></textarea><button id="gsb-mail">寄回報到 Gmail</button> <button id="gsb-copy">複製回報內容</button> <button id="gsb-close">關閉</button></div>';
  document.body.appendChild(ov);
@@ -2107,7 +2107,7 @@ SOURCE_KIND="error";SOURCE_LABEL="";setSyncStatus("error");
 setupError(L("抓不到成績分頁。請確認：①連結是你的試算表 ②共用設定是「知道連結的任何人」＋「檢視者」③有 BASIC／ADVANCED／EXPERT／MASTER／Re:MASTER／UTAGE 六個難度分頁，或合併的「腳本暫存」分頁，且第一列有標題（歌曲／分類／版本／譜面／難度／等級／達成率…）。目前顯示空資料，沒有白屏。",
 "Could not load the score tabs. Check: (1) the link is your sheet, (2) sharing is Anyone with the link + Viewer, (3) the sheet has either the six difficulty tabs (BASIC / ADVANCED / EXPERT / MASTER / Re:MASTER / UTAGE) or the combined 「腳本暫存」 tab, each with a header row. Showing empty data meanwhile."));
 dataRefreshPending=true;render()});
-var ownedDone=scoresDone.then(function(){if(window.__maimaiSingle){if(SINGLE_TITLES)applyOwned(SINGLE_TITLES);return}
+var ownedDone=scoresDone.then(function(){if(window.__maimaiSingle){if(SINGLE_TITLES)applyOwned(SINGLE_TITLES);var det=document.getElementById("sheet-setup");if(det)det.style.display="none";return}
 return fetchSheet("已取得稱號",ownedFromRows,applyOwned)})
 .catch(function(){OWNED_TITLES=null;/* no owned list: titles fall back to score inference */});
 Promise.all([scoresDone,ownedDone]).then(function(){syncPending=false;SYNC_STATE.pending=false;renderSyncBar()})}
@@ -2119,9 +2119,9 @@ if(SHEET_ID)loadLive();else{SYNC_STATE.pending=false;setSyncStatus("empty")}
 function parseTsv(t){return t.split(/\r?\n/).map(function(l){return l.split("\t")})}
 function applyTsv(tsv,when){
  var rows=parseSingle(parseTsv(tsv));
- applyLive(rows);SOURCE_LABEL=L("書籤傳入（單頁版）","bookmark transfer")+(when?" "+when:"");renderSyncBar();
+ applyLive(rows);SOURCE_LABEL=L("書籤傳入","bookmark");renderSyncBar();
  if(window.__maimaiSingle!==undefined)window.__maimaiSingle=true;
- if(SINGLE_TITLES)applyOwned(SINGLE_TITLES);
+ if(SINGLE_TITLES)applyOwned(SINGLE_TITLES);var det=document.getElementById("sheet-setup");if(det)det.style.display="none";
  try{localStorage.setItem("maimai_gsb_cache",JSON.stringify({tsv:tsv,when:when||""}))}catch(e){}
 }
 window.__maimaiApplyTsv=applyTsv;
