@@ -354,7 +354,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.27-5</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-7</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -428,7 +428,7 @@ function renderSyncBar(){
 var dot=document.getElementById("sync-dot"),txt=document.getElementById("sync-text"),btn=document.getElementById("sync-refresh");
 if(!dot||!txt||!btn)return;
 dot.className="sync-dot "+SYNC_STATE.kind;
-txt.textContent=SYNC_STATE.kind==="live"?L("已同步 ","Synced ")+SYNC_STATE.time+(SOURCE_LABEL?" · "+SOURCE_LABEL:"")
+txt.textContent=SYNC_STATE.kind==="live"?L("已同步 ","Synced ")+SYNC_STATE.time+(SOURCE_LABEL?" · "+SOURCE_LABEL:"")+(window.__maimaiVerify?" · "+window.__maimaiVerify:"")
 :SYNC_STATE.kind==="empty"?L("尚未連結試算表，顯示空資料","No sheet connected · showing empty data")
 :SYNC_STATE.kind==="error"?L("抓取失敗，請檢查連結與共用設定","Sync failed · check the link and sharing settings")
 :L("同步中…","Syncing…");
@@ -1969,7 +1969,11 @@ else extra.push(r)});
 return dedupeScores(EMPTY_SCORES.concat(extra))}
 function applyLive(rows){SCORES=mergeLive(rows);HAS_LIVE=true;
 var now=new Date();FETCHED_AT=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")+" "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-SOURCE_KIND="live";SOURCE_LABEL="";setupError("");var det=document.getElementById("sheet-setup");if(det)det.open=false;
+SOURCE_KIND="live";SOURCE_LABEL="";setupError("");
+if(window.__maimaiCard){var pn=document.querySelector(".player-name");if(pn)pn.textContent=window.__maimaiCard+(window.__maimaiRating?" · Rating "+window.__maimaiRating:"")}
+window.__maimaiVerify="";
+if(window.__maimaiRating){try{var calc=b50().total,off=parseInt(String(window.__maimaiRating).replace(/[^0-9]/g,""),10);
+window.__maimaiVerify=calc===off?L("Rating 驗證一致","Rating verified"):L("Rating 不一致：網站計算 ","Rating mismatch: calculated ")+calc+L("／官方 "," / official ")+off+L("（差 "," (diff ")+(calc-off)+L("，可能定數版本差異或新歌未入目錄）",")")}catch(e){}}var det=document.getElementById("sheet-setup");if(det)det.open=false;
 setSyncStatus("live",String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+":"+String(now.getSeconds()).padStart(2,"0"));
 dataRefreshPending=true;render()}
 function applyOwned(data){OWNED_TITLES=data;dataRefreshPending=true;render()}
@@ -2058,7 +2062,8 @@ function parseSingle(rows){
  var body=sec["全曲成績"].slice(1).map(function(r){
   return [r[0],"","",r[1],r[2],"",r[3],"",r[4]||"",r[5]||"","",""]});
  var scores=scoresFromRows([["歌曲","分類","版本","譜面","難度","等級","達成率","Rank","FC/AP","Sync","DX ✦","定數"]].concat(body));
- SINGLE_TITLES=null;
+ SINGLE_TITLES=null;window.__maimaiCard="";
+ if(sec["基本資料"])sec["基本資料"].forEach(function(r){if(String(r[0]).trim()=="卡名"&&r[1])window.__maimaiCard=String(r[1]).trim();if(String(r[0]).trim()=="Rating"&&r[1])window.__maimaiRating=String(r[1]).trim()});
  if(sec["稱號"]&&sec["稱號"].length>1){
   try{SINGLE_TITLES=ownedFromRows([["稱號","稀有度"]].concat(sec["稱號"].slice(1)))}catch(e){SINGLE_TITLES=null}}
  return scores}
@@ -2083,6 +2088,7 @@ var scoresDone=fetchSheet("資料",parseSingle,null)
 .then(function(rows){window.__maimaiSingle=true;applyLive(rows);SOURCE_LABEL=L("單頁版","single-page");renderSyncBar()})
 .catch(function(){window.__maimaiSingle=false;return fetchDifficultyScores()
 .catch(function(){return fetchSheet("腳本暫存",scoresFromRows,null)})
+.then(function(rows){return fetchSheet("基本資料",function(br){br.forEach(function(r){if(String(r[0]).trim()=="卡名"&&r[1])window.__maimaiCard=String(r[1]).trim();if(String(r[0]).trim()=="Rating"&&r[1])window.__maimaiRating=String(r[1]).trim()});return rows},null).catch(function(){return rows})})
 .then(function(rows){applyLive(rows);SOURCE_LABEL=L("分頁版","tabbed");renderSyncBar()})})
 .catch(function(){
 if(!HAS_LIVE){SCORES=EMPTY_SCORES;FETCHED_AT=""}
