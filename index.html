@@ -354,7 +354,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.27-4</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-5</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -418,7 +418,7 @@ setupError("");applyPlayerName();renderSetup();
 if(window.__maimaiLoadLive)window.__maimaiLoadLive()}
 function clearSheet(){
 SHEET_ID="";PLAYER_NAME="";
-try{localStorage.removeItem("maimai-template-sheet");localStorage.removeItem("maimai-template-name")}catch(e){}
+try{localStorage.removeItem("maimai-template-sheet");localStorage.removeItem("maimai-template-name");localStorage.removeItem("maimai_gsb_cache")}catch(e){}
 applyPlayerName();renderSetup();
 if(window.__maimaiResetEmpty)window.__maimaiResetEmpty()}
 /* 同步狀態（仿妮姬）：syncing 抓取中／live 已同步（附 HH:MM:SS）／snapshot 抓取失敗顯示快照（附快照匯出日）。
@@ -2096,7 +2096,33 @@ return fetchSheet("已取得稱號",ownedFromRows,applyOwned)})
 Promise.all([scoresDone,ownedDone]).then(function(){syncPending=false;SYNC_STATE.pending=false;renderSyncBar()})}
 window.__maimaiLoadLive=loadLive;window.__maimaiResetEmpty=resetEmpty;
 document.getElementById("sync-refresh").addEventListener("click",loadLive);
-if(SHEET_ID)loadLive();else{SYNC_STATE.pending=false;setSyncStatus("empty")}})();
+if(SHEET_ID)loadLive();else{SYNC_STATE.pending=false;setSyncStatus("empty")}
+/* 書籤一鍵傳入：只接受 maimaidx-eng.com 的 gsb-data，存 localStorage */
+(function(){
+function parseTsv(t){return t.split(/\r?\n/).map(function(l){return l.split("\t")})}
+function applyTsv(tsv,when){
+ var rows=parseSingle(parseTsv(tsv));
+ applyLive(rows);SOURCE_LABEL=L("書籤傳入（單頁版）","bookmark transfer")+(when?" "+when:"");renderSyncBar();
+ if(window.__maimaiSingle!==undefined)window.__maimaiSingle=true;
+ if(SINGLE_TITLES)applyOwned(SINGLE_TITLES);
+ try{localStorage.setItem("maimai_gsb_cache",JSON.stringify({tsv:tsv,when:when||""}))}catch(e){}
+}
+window.__maimaiApplyTsv=applyTsv;
+window.addEventListener("message",function(ev){
+ if(ev.origin!=="https://maimaidx-eng.com")return;
+ var d=ev.data;if(!d||d.type!=="gsb-data"||d.game!=="maimai")return;
+ try{applyTsv(d.tsv,d.sentAt?new Date(d.sentAt).toLocaleTimeString():"");
+  if(ev.source)ev.source.postMessage({type:"gsb-ack",game:"maimai",ok:true},ev.origin)}
+ catch(e){if(ev.source)ev.source.postMessage({type:"gsb-ack",game:"maimai",ok:false,error:String(e&&e.message||e)},ev.origin)}
+});
+if(location.hash.indexOf("gsb-transfer")>=0&&window.opener){
+ window.opener.postMessage({type:"gsb-ready",game:"maimai",version:1},"https://maimaidx-eng.com")}
+else{
+ try{var c=JSON.parse(localStorage.getItem("maimai_gsb_cache")||"null");
+  if(c&&c.tsv&&!SHEET_ID)applyTsv(c.tsv,c.when)}catch(e){}
+}
+})();
+})();
 </script>
 </body>
 </html>
