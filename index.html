@@ -275,8 +275,8 @@ html[data-theme=dark] .levelhint{color:#fca5a5}
 .b50tile .fcchip{display:flex;align-items:center;justify-content:center;border-radius:1.5cqw;font-weight:900;line-height:1;color:#222;width:21cqw;height:11.5cqw;font-size:7.5cqw;text-shadow:none}
 .b50tile h4{margin:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900;line-height:1.25;font-size:9.5cqw}
 .b50tile .diffrow{display:flex;align-items:center;justify-content:space-between;height:11cqw;margin-top:3cqw}
-.b50tile .diffchip{display:flex;align-items:center;white-space:nowrap;border-radius:1.5cqw;font-weight:900;line-height:1;width:52cqw;height:11.5cqw;padding:0 2.6cqw;font-size:8.5cqw;text-shadow:none}
-.b50tile .diffchip>span{align-self:center}.b50tile .diffchip .plus{font-size:5.8cqw;line-height:0;position:relative;top:-2.1cqw;margin-left:.15cqw}
+.b50tile .diffchip{display:flex;align-items:center;white-space:nowrap;overflow:visible;flex-shrink:0;border-radius:1.5cqw;font-weight:900;line-height:1;width:auto;min-width:52cqw;height:11.5cqw;padding:0 2.4cqw;font-size:7.9cqw;text-shadow:none}
+.b50tile .diffchip>span{align-self:center;flex-shrink:0}.b50tile .diffchip .plus{font-size:5.8cqw;line-height:0;position:relative;top:-2.1cqw;margin-left:.15cqw}
 .b50tile .diffchip .dec{font-size:5.8cqw;opacity:.92}
 .b50tile .achrow2{display:flex;align-items:baseline;white-space:nowrap;overflow:hidden;max-width:100%;font-weight:900;line-height:1;margin-top:2cqw;height:12cqw;font-size:8.8cqw;letter-spacing:-.01em}
 .rainbow-text{background-image:linear-gradient(90deg,#ff4f9a,#ff9435 22%,#ffd91f 42%,#2fe673 62%,#22c8f5 82%,#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .05em .06em rgba(8,8,28,.5))}
@@ -389,7 +389,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.27-34</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-35</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -1069,9 +1069,9 @@ var v=SONG_ALIAS[k];(allEnAlias[v]=allEnAlias[v]||[]).push(k)})}
 return allEnAlias[song]||[]}
 function allRank(c){return rankLabel(c.achievement)}
 function allSyncLabel(c){return SYNC_LABEL[c.sync]||(c.sync==="SYNC"?"SYNC":"")}
-function allDiffChip(c){var bg=c.difficulty==="Re:MASTER"?"#f2f3f8":(DIFF_COLOR[c.difficulty]||"#9b4dff");
+function allDiffChip(c,useConst){var bg=c.difficulty==="Re:MASTER"?"#f2f3f8":(DIFF_COLOR[c.difficulty]||"#9b4dff");
 var fg=c.difficulty==="Re:MASTER"?"#43256e":"#fff";
-return'<span class="alldiff" title="'+esc(c.difficulty)+'" style="background:'+bg+';color:'+fg+'">'+esc(c.difficulty==="UTAGE"?"宴":(DIFF_SHORT[c.difficulty]||c.difficulty))+' '+esc(c.level)+'</span>'}
+return'<span class="alldiff" title="'+esc(c.difficulty)+'" style="background:'+bg+';color:'+fg+'">'+esc(c.difficulty==="UTAGE"?"宴":(DIFF_SHORT[c.difficulty]||c.difficulty))+' '+esc(useConst&&c.constant!=null?c.constant.toFixed(1):c.level)+'</span>'}
 function allBadges(c){var sy=allSyncLabel(c);
 return(FC_COLOR[c.fc]?chip(c.fc,FC_COLOR[c.fc]):"")+(sy?chip(sy,SYNC_COLOR[sy]||"#d9e2f3"):"")}
 function allMeta(x,short){var ver=x.utage?"宴会場":(x.versionKey?versionName(x.versionKey):x.version);
@@ -1097,7 +1097,7 @@ return'<article class="alltile'+anim[0]+'" style="animation-delay:'+anim[1]+'ms;
 +'<div class="alltags">'+allMeta(x,true)+'</div>'
 +'<div><h3 title="'+esc(x.song)+'">'+esc(x.song)+'</h3>'
 +'<div class="sub'+(e.ma.length?" alias2":"")+'">'+esc(e.ma.length?L("暱稱：","Alias: ")+e.ma.join("、"):(x.artist||""))+'</div>'
-+'<div class="diffrow">'+allDiffChip(c)+'<span class="const">'+(c.constant!=null?L("定數 ","Const. ")+c.constant.toFixed(1):L("定數 —","Const. —"))+'</span></div>'
++'<div class="diffrow">'+allDiffChip(c,true)+'</div>'
 +'<div class="achrow3"><span class="achval">'+allAchHtml(c)+'</span>'+rankHtml+'</div>'
 +'<div class="badges">'+allBadges(c)+'</div>'
 +'</div></div></article>'}
@@ -1107,7 +1107,7 @@ if(rank){var inner=rank.indexOf("SSS")===0?'<span class="rainbow-plain">'+esc(ra
 rankHtml='<span class="rankpill"'+(rank.indexOf("SS")===0&&rank.indexOf("SSS")!==0?' style="color:#ffd54f"':"")+'>'+inner+'</span>'}
 var anim=allItemAnim(i);
 return'<article class="allrow'+anim[0]+'" style="animation-delay:'+anim[1]+'ms" data-dsong="'+esc(x.rawSong)+'" data-dchart="'+esc(x.chart)+'" data-dver="'+esc(x.version||"")+'" data-ddiff="'+esc(c.difficulty)+'" data-dlevel="'+esc(c.level)+'" tabindex="0" role="button" aria-label="'+esc(x.song)+'">'
-+'<div class="allrow-diff">'+allDiffChip(c)+'<div class="const">'+(c.constant!=null?L("定數 ","Const. ")+c.constant.toFixed(1):L("定數 —","Const. —"))+'</div></div>'
++'<div class="allrow-diff">'+allDiffChip(c,true)+'</div>'
 +'<div class="allrow-main"><h3 class="songname" title="'+esc(x.song)+'"><span>'+esc(x.song)+'</span></h3><div class="allmeta">'+allMeta(x,true)+'</div>'
 +(e.ma.length?'<div class="alias">'+L("暱稱：","Alias: ")+esc(e.ma.join("、"))+'</div>':'<div class="artist">'+esc(x.artist||"")+'</div>')
 +'</div>'
@@ -2094,7 +2094,7 @@ if(window.__maimaiRating){try{var calc=b50().total,off=parseInt(String(window.__
 window.__maimaiVerify=calc===off?L("Rating 驗證一致","Rating verified"):L("Rating 不一致：網站計算 ","Rating mismatch: calculated ")+calc+L("／官方 "," / official ")+off+L("（差 "," (diff ")+(calc-off)+L("，可能定數版本差異或新歌未入目錄）",")")}catch(e){}}
 if(window.__maimaiVerify&&window.__maimaiVerify.indexOf("不一致")>=0||window.__maimaiVerify&&window.__maimaiVerify.indexOf("mismatch")>=0){
  var calc2=b50().total,off2=parseInt(String(window.__maimaiRating).replace(/[^0-9]/g,""),10);
- var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-34";
+ var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-35";
  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
  ov.innerHTML='<div style="background:var(--card,#222);color:inherit;padding:20px;border-radius:12px;max-width:90vw"><h3>Rating 不一致</h3><pre style="white-space:pre-wrap">'+report+'</pre><p>可能原因：定數版本差異或新歌未入目錄。</p><input id="gsb-nick" placeholder="回報者暱稱/聯絡方式（選填）" style="display:block;width:100%;margin:6px 0"><textarea id="gsb-note" placeholder="補充說明（選填）" style="display:block;width:100%;margin:6px 0"></textarea><button id="gsb-mail">寄回報到 Gmail</button> <button id="gsb-copy">複製回報內容</button> <button id="gsb-close">關閉</button></div>';
  document.body.appendChild(ov);
