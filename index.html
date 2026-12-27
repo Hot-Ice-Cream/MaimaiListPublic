@@ -385,11 +385,28 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 @media(max-width:560px){.sd-overlay{align-items:flex-end;padding:0}.sd-panel{width:100%;max-height:92vh;border-radius:20px 20px 0 0;transform:translateY(28px) scale(.99)}.sd-jacket{width:82px;height:82px}.sd-title{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.sd-backdrop,.sd-panel{transition:none}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet"></head>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet"><style>
+/* level chip sweep: + levels must never clip */
+.alldiff{flex-shrink:0!important;overflow:visible!important;white-space:nowrap!important}
+.alltile .diffrow .alldiff,.allrow-diff .alldiff{flex-shrink:0!important}
+.dlab{white-space:nowrap!important;overflow:visible!important}
+.achrow>span:first-child{width:auto!important;min-width:76px;overflow:visible!important;white-space:nowrap!important;flex-shrink:0!important}
+.sd-table td:first-child{white-space:nowrap}
+.sd-table .alldiff{flex-shrink:0!important;overflow:visible!important}
+.b50tile .diffchip{overflow:visible!important;flex-shrink:0!important}
+.b50tile .diffchip>span{flex-shrink:0!important;overflow:visible!important}
+.sd-ach-rainbow{background-image:linear-gradient(90deg,#ff4f9a,#ff9435 22%,#ffd91f 42%,#2fe673 62%,#22c8f5 82%,#9b5cff);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none}
+.sd-ach-gold{color:#f5c518!important}
+.sd-ach-ss{color:#ffd54f!important}
+.sd-ach-s{color:#dbe7f5!important}
+html[data-theme=light] .sd-ach-gold{color:#a87b00!important}
+html[data-theme=light] .sd-ach-ss{color:#b8860b!important}
+html[data-theme=light] .sd-ach-s{color:#54677f!important}
+</style></head>
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.27-35</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-36</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -1041,7 +1058,7 @@ return'<div style="display:flex;align-items:center;gap:12px"><div style="height:
 +'<div class="difftabs" role="group" aria-label="'+L("選擇難度","Choose difficulty")+'">'+diffTabs.map(function(d){var on=s.diff===d;
 var bg=on?(d==="總覽"?(isSpecial?DIFF_COLOR.UTAGE:"var(--accent)"):DIFF_COLOR[d]):"var(--surface)";
 return'<button type="button" data-act="ver-diff" data-v="'+esc(d)+'" aria-pressed="'+on+'" class="'+(on?"on":"")+'" style="background:'+bg+(isSpecial&&d==="總覽"&&!on?";color:"+DIFF_COLOR.UTAGE:"")+'">'+(d==="總覽"?(isSpecial?"U·TA·GE":L("總覽","All")):DIFF_SHORT[d])+'</button>'}).join("")+'</div>'
-+'<div class="controls"><input type="search" aria-label="'+L("搜尋曲名、曲師或別名","Search title, artist, or alias")+'" placeholder="'+L("搜尋曲名、曲師或別名…","Search title, artist, or alias…")+'" data-in="ver-query" value="'+esc(s.query)+'">'
++'<div class="controls"><input type="search" aria-label="'+L("搜尋曲名、曲師或別名","Search title, artist, or alias")+'" placeholder="'+L("搜尋曲名、曲師、譜師或別名…","Search title, artist, or alias…")+'" data-in="ver-query" value="'+esc(s.query)+'">'
 +'<select aria-label="'+L("排序方式","Sort by")+'" data-in="ver-sort"><option value="constant"'+(s.sort==="constant"?" selected":"")+'>'+L("定數高→低","Constant ↓")+'</option><option value="achievement"'+(s.sort==="achievement"?" selected":"")+'>'+L("達成率高→低","Achievement ↓")+'</option><option value="song"'+(s.sort==="song"?" selected":"")+'>'+L("曲名","Title")+'</option>'+(isSpecial?"":'<option value="category"'+(s.sort==="category"?" selected":"")+'>'+L("分類","Category")+'</option>')+'</select>'
 +(isSpecial?"":catSelect("ver-cat",s.cat)+levelSelect("ver-level",s.level))
 +'<label><input type="checkbox" data-in="ver-missing"'+(s.onlyMissing?" checked":"")+'>'+(LANG==="en"?"Missing "+pl.sub+" only":"只看未"+pl.sub)+'</label></div>'
@@ -1148,13 +1165,13 @@ var rank=allRank(c);
 var notes=d&&d[1]!=null?d[1]:"—";
 var parts=d?[[L("Tap","Tap"),d[2]],[L("Hold","Hold"),d[3]],[L("Slide","Slide"),d[4]],[L("Touch","Touch"),d[5]],[L("Break","Break"),d[6]]].filter(function(p){return p[1]!=null}).map(function(p){return p[0]+" "+p[1]}).join(" · "):"";
 var designer=d&&d[7]&&d[7]!=="-"?d[7]:"—";
-var dx=(c.dxScore!=null&&c.dxScore!=="")?c.dxScore:(c.dxStar?c.dxStar:"—");
+var dxStarN=null;var dxParts=String(c.dxScore||"").split("/");if(dxParts.length===2&&+dxParts[1]>0){var dxPct=+dxParts[0]/+dxParts[1]*100;dxStarN=dxPct>=97?5:dxPct>=95?4:dxPct>=93?3:dxPct>=90?2:dxPct>=85?1:0}else if(c.dxStar!=null&&c.dxStar!==""&&!isNaN(+c.dxStar))dxStarN=+c.dxStar;var dx=(c.dxScore!=null&&c.dxScore!=="")?String(c.dxScore)+(dxStarN?" ★"+dxStarN:""):(dxStarN?"★"+dxStarN:"—");var achCls=rank==="SSS+"?" sd-ach-rainbow":rank==="SSS"?" sd-ach-gold":rank.indexOf("SS")===0?" sd-ach-ss":rank.indexOf("S")===0?" sd-ach-s":"";
 var focused=c.difficulty===focusDiff&&(!focusLevel||String(c.level)===String(focusLevel));
 var badges=allBadges(c);
 return '<tr'+(focused?' class="sd-focus"':"")+'>'
 +'<td>'+allDiffChip(c)+'</td>'
 +'<td class="sd-const">'+(c.constant!=null?c.constant.toFixed(1):"—")+'</td>'
-+'<td><span class="sd-ach">'+allAchHtml(c)+'</span>'+(rank?' <span class="sd-rank">'+esc(rank)+'</span>':"")+'</td>'
++'<td><span class="sd-ach'+achCls+'">'+allAchHtml(c)+'</span>'+(rank?' <span class="sd-rank'+achCls+'">'+esc(rank)+'</span>':"")+'</td>'
 +'<td>'+(badges?'<span class="sd-badges">'+badges+'</span>':"—")+'</td>'
 +'<td class="sd-dx">'+esc(String(dx))+'</td>'
 +'<td><span class="sd-notes">'+esc(String(notes))+'</span>'+(parts?'<span class="sd-parts">'+esc(parts)+'</span>':"")+'</td>'
@@ -1235,6 +1252,16 @@ return'<button type="button" class="chk'+(on?" on":"")+'" data-act="all-check" d
 function allLevelRank(v){var t=String(v==null?"":v).trim().replace(/＋/g,"+").replace(/\s+/g,"");if(!t)return null;var i=LEVELS.indexOf(t);return i>0?i:-1}
 /* 定數模式：空＝不限、無效＝-1（忽略該邊界並提示）；全形數字與小數點也認 */
 function allConstVal(v){var t=String(v==null?"":v).trim().replace(/[０-９．]/g,function(ch){return ch==="．"?".":String.fromCharCode(ch.charCodeAt(0)-0xFEE0)}).replace(/\s+/g,"");if(!t)return null;if(!/^\d+(\.\d+)?$/.test(t))return -1;return parseFloat(t)}
+var DESIGNER_INDEX=null;
+function designerOf(x,c){if(typeof CHART_DETAIL==="undefined")return "";
+if(!DESIGNER_INDEX){DESIGNER_INDEX={};Object.keys(CHART_DETAIL).forEach(function(k){var d=CHART_DETAIL[k];if(!d||!d[7]||d[7]==="-")return;var p=k.split("|");var pre=p.slice(0,3).join("|");(DESIGNER_INDEX[pre]=DESIGNER_INDEX[pre]||[]).push({ver:p[3]||"",level:p[4]||"",designer:d[7]})})}
+var typ=x.utage?"UTAGE":x.chart;
+var list=DESIGNER_INDEX[detailNorm(x.rawSong||x.song)+"|"+typ+"|"+c.difficulty]||DESIGNER_INDEX[detailNorm(x.song)+"|"+typ+"|"+c.difficulty]||[];
+var exact=list.filter(function(e){return e.ver===(x.version||"")&&(c.difficulty!=="UTAGE"||e.level===String(c.level))});
+var pool=exact.length?exact:list.filter(function(e){return c.difficulty!=="UTAGE"||e.level===String(c.level)});
+var names=[];pool.forEach(function(e){if(names.indexOf(e.designer)<0)names.push(e.designer)});
+return names.length===1?names[0]:names.join(" ")}
+function designerHit(x,c,q){var d=designerOf(x,c);return !!d&&keywordHit(d,q)}
 function allView(){var s=state.all,q=s.query.trim().toLowerCase(),cards=allCards();
 var mode=s.mode==="list"?"list":"grid";
 var diffOpts=["BASIC","ADVANCED","EXPERT","MASTER","Re:MASTER","UTAGE"];
@@ -1263,14 +1290,16 @@ var list=cards.filter(function(x){
 if(s.cats.length&&s.cats.indexOf(catName(x.category))<0)return false;
 if(effVer!=="全部版本"&&!(effVer==="宴会場"?x.utage:x.versionKey===effVer))return false;
 if(s.charts.length&&s.charts.indexOf(x.type)<0)return false;
-if(q&&!keywordHit(x.song,q)&&!keywordHit(x.artist,q)&&!keywordHit(x.aliases,q)
-&&!(x.buddy&&keywordHit("buddy バディ",q))&&!(x.utage&&keywordHit("utage 宴会場",q))
-&&!allEnAliases(x.rawSong).some(function(a){return keywordHit(a,q)}))return false;
+x._songHit=!q||keywordHit(x.song,q)||keywordHit(x.artist,q)||keywordHit(x.aliases,q)
+||(x.buddy&&keywordHit("buddy バディ",q))||(x.utage&&keywordHit("utage 宴会場",q))
+||allEnAliases(x.rawSong).some(function(a){return keywordHit(a,q)});
+if(q&&!x._songHit&&!x.charts.some(function(c){return designerHit(x,c,q)}))return false;
 return true});
 /* 一格／一列一張譜面：同一首歌的各難度分開成獨立項目 */
 var entries=[];
 list.forEach(function(x){var ma=matchedAliases(x.aliases,s.query);
 x.charts.forEach(function(c){
+if(q&&!x._songHit&&!designerHit(x,c,q))return;
 if(s.diffs.length&&s.diffs.indexOf(c.difficulty)<0)return;
 if(constMode){
 var hasMin=minConst!=null&&minConst>=0,hasMax=maxConst!=null&&maxConst>=0;
@@ -2094,7 +2123,7 @@ if(window.__maimaiRating){try{var calc=b50().total,off=parseInt(String(window.__
 window.__maimaiVerify=calc===off?L("Rating 驗證一致","Rating verified"):L("Rating 不一致：網站計算 ","Rating mismatch: calculated ")+calc+L("／官方 "," / official ")+off+L("（差 "," (diff ")+(calc-off)+L("，可能定數版本差異或新歌未入目錄）",")")}catch(e){}}
 if(window.__maimaiVerify&&window.__maimaiVerify.indexOf("不一致")>=0||window.__maimaiVerify&&window.__maimaiVerify.indexOf("mismatch")>=0){
  var calc2=b50().total,off2=parseInt(String(window.__maimaiRating).replace(/[^0-9]/g,""),10);
- var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-35";
+ var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-36";
  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
  ov.innerHTML='<div style="background:var(--card,#222);color:inherit;padding:20px;border-radius:12px;max-width:90vw"><h3>Rating 不一致</h3><pre style="white-space:pre-wrap">'+report+'</pre><p>可能原因：定數版本差異或新歌未入目錄。</p><input id="gsb-nick" placeholder="回報者暱稱/聯絡方式（選填）" style="display:block;width:100%;margin:6px 0"><textarea id="gsb-note" placeholder="補充說明（選填）" style="display:block;width:100%;margin:6px 0"></textarea><button id="gsb-mail">寄回報到 Gmail</button> <button id="gsb-copy">複製回報內容</button> <button id="gsb-close">關閉</button></div>';
  document.body.appendChild(ov);
