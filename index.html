@@ -353,7 +353,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 .alltile[data-dsong]:focus-visible,.allrow[data-dsong]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sd-overlay{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px}
 .sd-backdrop{position:absolute;inset:0;background:rgba(8,10,20,.62);opacity:0;transition:opacity .24s ease}
-.sd-panel{position:relative;width:min(560px,100%);max-height:min(88vh,820px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.45);opacity:0;transform:translateY(18px) scale(.96);transition:opacity .26s ease,transform .26s cubic-bezier(.22,1,.36,1)}
+.sd-panel{position:relative;width:min(760px,100%);max-height:min(88vh,820px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.45);opacity:0;transform:translateY(18px) scale(.96);transition:opacity .26s ease,transform .26s cubic-bezier(.22,1,.36,1)}
 .sd-overlay.open .sd-backdrop{opacity:1}
 .sd-overlay.open .sd-panel{opacity:1;transform:none}
 .sd-overlay.closing .sd-backdrop{opacity:0}
@@ -366,19 +366,22 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 .sd-title{margin:2px 0 4px;font-size:21px;line-height:1.25;word-break:break-word}
 .sd-artist{color:var(--dim);font-size:13px;margin-bottom:8px;word-break:break-word}
 .sd-meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
-.sd-submeta{color:var(--dim);font-size:12.5px}
-.sd-rows{margin-top:16px;display:grid;gap:9px}
-.sd-row{border:1px solid var(--border);border-radius:13px;padding:11px 12px;background:var(--surface2)}
-.sd-row.sd-focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.sd-rowhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.sd-const{color:var(--dim);font-size:13px;font-weight:700}
-.sd-ach{margin-left:auto;font-weight:900;font-size:16px}
-.sd-rank{color:var(--accent2)}
-.sd-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px;min-height:22px}
-.sd-dx{color:var(--dim);font-size:12.5px;font-weight:700}
-.sd-notes{margin-top:6px;font-size:13.5px;font-weight:700}
-.sd-parts{color:var(--dim);font-weight:400;font-size:12.5px}
-.sd-designer{margin-top:3px;color:var(--dim);font-size:12.5px}
+.sd-tablewrap{margin-top:16px;overflow-x:auto;border:1px solid var(--border);border-radius:13px;background:var(--surface2);-webkit-overflow-scrolling:touch}
+.sd-table{width:100%;min-width:640px;border-collapse:collapse;font-size:12.5px}
+.sd-table th,.sd-table td{padding:8px 9px;text-align:left;vertical-align:middle;white-space:nowrap;border-bottom:1px solid var(--border)}
+.sd-table thead th{color:var(--dim);font-size:11.5px;font-weight:800;background:var(--surface)}
+.sd-table tbody tr:last-child td{border-bottom:none}
+.sd-table tr.sd-focus td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sd-table tr.sd-focus td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.sd-const{color:var(--dim);font-weight:700}
+.sd-ach{font-weight:900;font-size:14px}
+.sd-rank{color:var(--accent2);font-weight:900}
+.sd-badges{display:inline-flex;gap:4px;align-items:center}
+.sd-dx{color:var(--dim);font-weight:700}
+.sd-notes{font-weight:800}
+.sd-parts{display:block;color:var(--dim);font-weight:400;font-size:11px;margin-top:2px}
+.sd-designer{color:var(--dim);white-space:normal;min-width:72px}
+.sd-bpm{font-weight:800}
 @media(max-width:560px){.sd-overlay{align-items:flex-end;padding:0}.sd-panel{width:100%;max-height:92vh;border-radius:20px 20px 0 0;transform:translateY(28px) scale(.99)}.sd-jacket{width:82px;height:82px}.sd-title{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.sd-backdrop,.sd-panel{transition:none}}
 </style>
@@ -386,7 +389,7 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.27-33</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-34</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -1139,7 +1142,6 @@ if(!jacket&&typeof remoteJacketSrc==="function")jacket=remoteJacketSrc(x.rawSong
 var firstDetail=charts.length?chartDetailOf(x,charts[0]):null;
 var bpm=firstDetail?firstDetail[0]:null;
 if(bpm==null){for(var bi=0;bi<charts.length;bi++){var bd=chartDetailOf(x,charts[bi]);if(bd&&bd[0]!=null){bpm=bd[0];break}}}
-var verText=x.utage?L("宴会場","UTAGE"):(x.versionKey?versionName(x.versionKey)+" · "+x.version:x.version);
 var rows=charts.map(function(c){
 var d=chartDetailOf(x,c);
 var rank=allRank(c);
@@ -1148,14 +1150,16 @@ var parts=d?[[L("Tap","Tap"),d[2]],[L("Hold","Hold"),d[3]],[L("Slide","Slide"),d
 var designer=d&&d[7]&&d[7]!=="-"?d[7]:"—";
 var dx=(c.dxScore!=null&&c.dxScore!=="")?c.dxScore:(c.dxStar?c.dxStar:"—");
 var focused=c.difficulty===focusDiff&&(!focusLevel||String(c.level)===String(focusLevel));
-return '<div class="sd-row'+(focused?" sd-focus":"")+'">'
-+'<div class="sd-rowhead">'+allDiffChip(c)
-+'<span class="sd-const">'+(c.constant!=null?L("定數 ","Const. ")+c.constant.toFixed(1):L("定數 —","Const. —"))+'</span>'
-+'<span class="sd-ach">'+allAchHtml(c)+(rank?' <span class="sd-rank">'+esc(rank)+'</span>':"")+'</span></div>'
-+'<div class="sd-badges">'+allBadges(c)+'<span class="sd-dx">DX '+esc(String(dx))+'</span></div>'
-+'<div class="sd-notes">'+L("音符 ","Notes ")+esc(String(notes))+(parts?' <span class="sd-parts">('+esc(parts)+')</span>':"")+'</div>'
-+'<div class="sd-designer">'+L("譜師：","Designer: ")+esc(designer)+'</div>'
-+'</div>'}).join("");
+var badges=allBadges(c);
+return '<tr'+(focused?' class="sd-focus"':"")+'>'
++'<td>'+allDiffChip(c)+'</td>'
++'<td class="sd-const">'+(c.constant!=null?c.constant.toFixed(1):"—")+'</td>'
++'<td><span class="sd-ach">'+allAchHtml(c)+'</span>'+(rank?' <span class="sd-rank">'+esc(rank)+'</span>':"")+'</td>'
++'<td>'+(badges?'<span class="sd-badges">'+badges+'</span>':"—")+'</td>'
++'<td class="sd-dx">'+esc(String(dx))+'</td>'
++'<td><span class="sd-notes">'+esc(String(notes))+'</span>'+(parts?'<span class="sd-parts">'+esc(parts)+'</span>':"")+'</td>'
++'<td class="sd-designer">'+esc(designer)+'</td>'
++'</tr>'}).join("");
 var ov=document.createElement("div");
 ov.className="sd-overlay";
 ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",x.song);
@@ -1166,10 +1170,11 @@ ov.innerHTML='<div class="sd-backdrop" data-sd-close="1"></div>'
 +(jacket?'<img class="sd-jacket" src="'+jacket+'" alt="" referrerpolicy="no-referrer">':'<div class="sd-jacket sd-nojacket">'+esc(x.song.slice(0,2))+'</div>')
 +'<div class="sd-titlewrap"><h3 class="sd-title">'+esc(x.song)+'</h3>'
 +(x.artist?'<div class="sd-artist">'+esc(x.artist)+'</div>':"")
-+'<div class="sd-meta">'+allMeta(x,false)+'</div>'
-+'<div class="sd-submeta">'+esc(catLabel(catName(x.category)))+' · '+esc(verText)+(bpm!=null?' · BPM '+esc(String(bpm)):"")+' · '+esc(x.utage?"UTAGE":x.chart)+'</div>'
++'<div class="sd-meta">'+allMeta(x,false)+(bpm!=null?'<span class="chip sd-bpm">BPM '+esc(String(bpm))+'</span>':"")+'</div>'
 +'</div></div>'
-+'<div class="sd-rows">'+rows+'</div>'
++'<div class="sd-tablewrap"><table class="sd-table"><thead><tr>'
++'<th>'+L("難度","Diff.")+'</th><th>'+L("定數","Const.")+'</th><th>'+L("成績","Score")+'</th><th>FC / Sync</th><th>DX</th><th>'+L("音符","Notes")+'</th><th>'+L("譜師","Designer")+'</th>'
++'</tr></thead><tbody>'+rows+'</tbody></table></div>'
 +'</div>';
 document.body.appendChild(ov);
 detailOverlay=ov;
@@ -2089,7 +2094,7 @@ if(window.__maimaiRating){try{var calc=b50().total,off=parseInt(String(window.__
 window.__maimaiVerify=calc===off?L("Rating 驗證一致","Rating verified"):L("Rating 不一致：網站計算 ","Rating mismatch: calculated ")+calc+L("／官方 "," / official ")+off+L("（差 "," (diff ")+(calc-off)+L("，可能定數版本差異或新歌未入目錄）",")")}catch(e){}}
 if(window.__maimaiVerify&&window.__maimaiVerify.indexOf("不一致")>=0||window.__maimaiVerify&&window.__maimaiVerify.indexOf("mismatch")>=0){
  var calc2=b50().total,off2=parseInt(String(window.__maimaiRating).replace(/[^0-9]/g,""),10);
- var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-33";
+ var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.27-34";
  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
  ov.innerHTML='<div style="background:var(--card,#222);color:inherit;padding:20px;border-radius:12px;max-width:90vw"><h3>Rating 不一致</h3><pre style="white-space:pre-wrap">'+report+'</pre><p>可能原因：定數版本差異或新歌未入目錄。</p><input id="gsb-nick" placeholder="回報者暱稱/聯絡方式（選填）" style="display:block;width:100%;margin:6px 0"><textarea id="gsb-note" placeholder="補充說明（選填）" style="display:block;width:100%;margin:6px 0"></textarea><button id="gsb-mail">寄回報到 Gmail</button> <button id="gsb-copy">複製回報內容</button> <button id="gsb-close">關閉</button></div>';
  document.body.appendChild(ov);
