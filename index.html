@@ -120,6 +120,9 @@ html[data-theme=dark] .warnbig{background:rgba(127,29,29,.4);color:#fecaca}
 .song{background:var(--surface);border-radius:16px;padding:12px;margin-top:8px}
 .song h3{margin:0;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;min-width:0}
 .songhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.songtitle{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;min-width:0;flex:1}
+.songtitle h3{flex:0 1 auto}
+.songhead .artist{margin-top:0;min-width:0;flex:0 1 auto}
 .artist{margin-top:2px;font-size:12px;color:var(--dim);overflow-wrap:anywhere}
 .alias{margin-top:2px;font-size:12px;font-weight:700;color:var(--accent)}
 .achgrid{display:grid;gap:6px;margin-top:8px}
@@ -418,11 +421,26 @@ html[lang=en] .ach .val{letter-spacing:-.04em}
 html[data-theme=light] .sd-ach-gold{color:#a87b00!important}
 html[data-theme=light] .sd-ach-ss{color:#b8860b!important}
 html[data-theme=light] .sd-ach-s{color:#54677f!important}
+/* 版本進度格子（移植個人版新格子）：四難度色框＋定數上標＋Rank／達成率同排＋FC/AP・FS/FDX logo */
+.achgrid .dlab{font-size:15px;line-height:1.15;margin-bottom:3px;letter-spacing:.01em}
+.achgrid .dlab sup{font-size:.62em;font-weight:900;vertical-align:super;line-height:0;margin-left:1px}
+.ach{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.ach .val{font-weight:900}
+.ach .score-row{display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;min-height:16px;min-width:0}
+.ach .score-row .rankline{font-size:11px;line-height:1.3;min-height:0;flex:0 0 auto}
+.ach .score-row .val{font-size:clamp(8px,2.4vw,12px);letter-spacing:-.04em;min-width:0}
+.ach-empty{min-height:calc(12px + 16px + 2px + 11px*1.3 + 4px)}
+.ach .chips{flex-wrap:nowrap;gap:3px}
+.ach .vlogo{display:inline-flex;flex:1 1 0;min-width:0;max-width:46px;align-items:center;justify-content:center;padding:2px 5px;border-radius:5px;font-size:10px;font-weight:900;line-height:1.25;color:#222;text-shadow:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.25);white-space:nowrap}
+.ach .vlogo-empty{background:rgba(0,0,0,.16);color:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38)}
+.ach.unplayed{opacity:.55}
+.ach-empty{color:var(--dim)}
+@media(max-width:480px){.achgrid .dlab{font-size:13px}.ach .score-row{gap:3px}.ach .score-row .rankline{font-size:10px}.ach .vlogo{padding:2px 2px;font-size:9px}}
 </style></head>
 <body>
 <main id="main"><div class="themebar"><div class="player-name" aria-label="玩家名">玩家名</div><div class="top-actions"><div class="lang-toggle" role="group" aria-label="語言 / Language"><button type="button" data-lang="zh" aria-pressed="true" class="on">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="true" aria-label="深色模式" title="切換深色／淺色模式"><span class="theme-track" aria-hidden="true"><span class="theme-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg></span></span><span class="theme-label">深色</span></button></div></div><div class="syncbar"><span class="sync-dot syncing" id="sync-dot" aria-hidden="true"></span><span id="sync-text" role="status" aria-live="polite">同步中…</span><button type="button" id="sync-refresh" class="sync-refresh spinning" disabled aria-label="重新同步成績與稱號" title="重新同步成績與稱號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span id="sync-refresh-label">重新同步</span></button></div><details class="setup" id="sheet-setup"><summary id="setup-summary">設定你的試算表</summary><div id="setup-body"></div></details><div id="app" class="page-in"></div></main>
 <nav class="bottom" aria-label="主選單"><div class="inner" id="bottomnav"></div></nav>
-<div class="version-badge" aria-label="網站版本">v2026.12.29-2</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.30-1</div>
 <script>
 "use strict";
 /* ---------- i18n：中文預設，可切 EN；選擇記在 localStorage（擋住時 try/catch 不壞） ----------
@@ -527,7 +545,8 @@ var SCORES=[];var SOURCE_LABEL="";var SOURCE_KIND="loading";var FETCHED_AT="";va
 function dispSong(s){return s==="x0o0x_"?"（無曲名）":s}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function num(v){if(v==null||v==="")return null;var n=Number(String(v).replace("%",""));return isNaN(n)?null:n}
-function toScore(a){return{song:a[0],category:a[1],version:a[2],chart:a[3],difficulty:a[4],level:String(a[5]),achievement:num(a[6]),rank:a[7]||"",fc:a[8]||"",sync:a[9]||"",constant:num(a[10]),dxStar:String(a[11]==null?"":a[11]),dxScore:String(a[12]==null?"":a[12])}}
+function normSync(v){v=String(v||"").trim().toUpperCase();return{"SYNC PLAY":"SYNC",FDX:"FSD","FDX+":"FSD+"}[v]||v}
+function toScore(a){return{song:a[0],category:a[1],version:a[2],chart:a[3],difficulty:a[4],level:String(a[5]),achievement:num(a[6]),rank:a[7]||"",fc:a[8]||"",sync:normSync(a[9]),constant:num(a[10]),dxStar:String(a[11]==null?"":a[11]),dxScore:String(a[12]==null?"":a[12])}}
 /* みくみくにしてあげる♪ 與 …♪【してやんよ】是同一首歌的曲名異寫
    （BAS/ADV 只在前者、EXP/MAS 兩名都有），對照與分組時視為同一首，避免重複計。 */
 function normSongKey(s){return String(s).toLowerCase().replace(/腦/g,"脳").replace("みくみくにしてあげる♪【してやんよ】","みくみくにしてあげる♪")
@@ -628,8 +647,8 @@ var BUDDY_UTAGE={};
 function isBuddyChart(r){return r.difficulty==="UTAGE"&&(!!BUDDY_UTAGE[normSongKey(r.song)]||/buddy/i.test(r.chart||"")||(r.achievement!=null&&r.achievement>101))}
 var CAT_COLOR={maimai:"#e58683","オンゲキ＆CHUNITHM":"#77caf9","GAME＆VARIETY":"#83ed88","niconico＆VOCALOID™":"#80f7bf","niconico＆VOCALOID":"#80f7bf","東方Project":"#c18ef7","POPS＆ANIME":"#ef9936","宴会場":"#ffb3d9","組曲":"#f4b8d0","其他":"#d9d9d9"};
 var FC_COLOR={"AP+":"#ffa975",AP:"#ffd160","FC+":"#d1fc7a",FC:"#7aeb96"};
-var SYNC_LABEL={"FSD+":"FDX+",FSD:"FDX","FS+":"FS+",FS:"FS"};
-var SYNC_COLOR={"FDX+":"#ffc8aa",FDX:"#ffe5a0","FS+":"#bfe1f6",FS:"#bfe1f6"};
+var SYNC_LABEL={"FSD+":"FDX+",FSD:"FDX","FS+":"FS+",FS:"FS",SYNC:"SYNC"};
+var SYNC_COLOR={"FDX+":"#ffc8aa",FDX:"#ffe5a0","FS+":"#35b6ff",FS:"#35b6ff",SYNC:"#ffffff"};
 function achColor(a){if(a==null)return"#d9d9d9";var v=a>101?a/2:a;if(v>=101)return"#ffa975";if(v>=100.5)return v<100.625?"#ffecb3":v<100.75?"#ffe082":v<100.875?"#ffd54f":"#ffc107";if(v>=100)return v<100.125?"#cfe2f3":v<100.25?"#a9cdec":v<100.375?"#7fb2e5":"#5b9bd5";if(v>=97)return"#d9ead3";return"#f4cccc"}
 var PLATES=[{key:"sss",label:"将",sub:"SSS",color:"#39d0e8"},{key:"fc",label:"極",sub:"FC",color:"#7aeb96"},{key:"ap",label:"神",sub:"AP",color:"#ffd160"},{key:"fdx",label:"舞舞",sub:"FDX",color:"#ff5da2"}];
 function chartAchieved(c,plate){if(plate==="sss")return isSSS(c);if(plate==="fc")return isFC(c);if(plate==="ap")return isAP(c);return isFDX(c)}
@@ -675,7 +694,7 @@ return VERSIONS.filter(function(v){return v.versions.some(function(x){return pre
 function homeTileName(k,plate){if(k==="宴会場")return versionName(k);return plateName(k,plate)||versionName(k)}
 function ratingFrame(r){if(r>=16000)return["虹（極）","Rainbow MAX"];if(r>=15000)return["虹","Rainbow"];if(r>=14500)return["白金","Platinum"];if(r>=14000)return["金","Gold"];if(r>=13000)return["銀","Silver"];if(r>=12000)return["銅","Bronze"];if(r>=10000)return["紫","Purple"];return null}
 function frameLabel(r,zhOnly){var f=ratingFrame(r);if(!f)return"";return zhOnly||LANG!=="en"?f[0]+"框":f[1]+" frame"}
-function chip(text,color){if(!text)return'<span class="dim">—</span>';return'<span class="chip"'+(color?' style="background:'+color+';color:#222"':"")+'>'+esc(text)+'</span>'}
+function chip(text,color){if(!text)return'<span class="dim">—</span>';return'<span class="chip"'+(color?' style="background:'+color+';color:'+(text==="SYNC"?"#2470d8":"#222")+'"':"")+'>'+esc(text)+'</span>'}
 function bar(label,done,total,color,dimmed){var pct=total?Math.round(done/total*1000)/10:0;
 return'<div class="bar"'+(dimmed?' style="opacity:.65"':"")+'><div class="lab"><b>'+esc(label)+' </b><span>'+done+'/'+total+'</span></div><div class="track" role="img" aria-label="'+esc(label)+' '+done+'/'+total+'"><div class="fill" style="width:'+pct+'%;background:'+color+'"></div></div></div>'}
 function progressBars(p,plate,subOnly,onlySelected){var shown=onlySelected&&plate?PLATES.filter(function(pl){return pl.key===plate}):PLATES;
@@ -999,13 +1018,17 @@ var disp=f.song.replace(/腦/g,"脳").replace(/[“”"]/g,"");
 return{song:disp,artist:artistOf(f.song),aliases:aliasesOf(f.song),category:f.category,chart:f.chart,version:f.version,buddy:rs.some(isBuddyChart),charts:rs}});
 var diffs=key==="舞"?DIFFS.concat(["Re:MASTER"]):key==="宴会場"?["UTAGE"]:DIFFS;
 return{key:key,label:label,progress:progress(sel),byDifficulty:diffs.map(function(d){return{difficulty:d,progress:progress(sel.filter(function(r){return r.difficulty===d}))}}),songs:songs}}
-function achCell(c,plate){if(!c)return'<div class="ach-empty dim">—</div>';
+function constSup(c){if(!c)return"—";var plus=String(c.level||"").indexOf("+")>=0?"<sup>+</sup>":"";
+if(c.constant==null)return esc(String(c.level||"").replace("+",""))+plus;
+var t=c.constant.toFixed(1).split(".");return t[0]+plus+"."+t[1]}
+function vLogo(text,color){return text?'<span class="vlogo" style="background:'+color+(text==="SYNC"?';color:#2470d8':"")+'">'+esc(text)+'</span>':'<span class="vlogo vlogo-empty" aria-hidden="true">—</span>'}
+function achCell(c,plate,diff){if(!c)return'<div class="ach-empty dim"'+(diff?' style="background:color-mix(in srgb,'+DIFF_COLOR[diff]+' 28%,var(--surface2))"':"")+'>—</div>';
 var achieved=plate&&chartAchieved(c,plate),rank=rankLabel(c.achievement);
-return'<div class="ach'+(achieved?" done":"")+'" style="background:'+achColor(c.achievement)+'">'
+var fg=(c.difficulty==="ADVANCED"||c.difficulty==="Re:MASTER")?"#2b2100":"#fff";
+return'<div class="ach'+(achieved?" done":"")+(c.achievement==null?" unplayed":"")+'" title="'+esc(c.difficulty+" "+c.level+(c.constant!=null?" · "+c.constant.toFixed(1):""))+'" style="background:'+(DIFF_COLOR[c.difficulty]||achColor(c.achievement))+';color:'+fg+'">'
 +(achieved?'<span class="check" aria-label="'+L("已達成","Achieved")+'">✓</span>':"")
-+'<div class="val">'+(c.achievement==null?L("未打","No play"):c.achievement.toFixed(4))+'</div>'
-+'<div class="rankline">'+(rank?(rank.indexOf("SSS")===0?'<span class="rainbow-plain">'+rank+'</span>':rank):"—")+'</div>'
-+'<div class="chips">'+(FC_COLOR[c.fc]?chip(c.fc,FC_COLOR[c.fc]):"")+(SYNC_LABEL[c.sync]?chip(SYNC_LABEL[c.sync],SYNC_COLOR[SYNC_LABEL[c.sync]]):"")+'</div></div>'}
++'<div class="score-row"><span class="rankline">'+(rank?(rank.indexOf("SSS")===0?'<span class="rainbow-plain">'+rank+'</span>':rank):"—")+'</span><span class="val">'+(c.achievement==null?L("未打","No play"):c.achievement.toFixed(4))+'</span></div>'
++'<div class="chips">'+vLogo(FC_COLOR[c.fc]?c.fc:"",FC_COLOR[c.fc])+vLogo(SYNC_LABEL[c.sync]||"",SYNC_COLOR[SYNC_LABEL[c.sync]])+'</div></div>'}
 var LEVELS=["全部難度","1","2","3","4","5","6","7","7+","8","8+","9","9+","10","10+","11","11+","12","12+","13","13+","14","14+","15"];
 function catSelect(id,value,includeOther,includeMedley){var opts=["全部"].concat(CAT_ORDER.filter(function(c){return c!=="宴会場"}));
 if(includeOther)opts.push("其他");if(includeMedley)opts.push("組曲");
@@ -1045,16 +1068,15 @@ var body;
 if(s.diff==="總覽"&&!isSpecial){var hasRe=x.charts.some(function(c){return c.difficulty==="Re:MASTER"});
 var ds=DIFFS.concat(hasRe?["Re:MASTER"]:[]);
 body='<div class="achgrid" style="grid-template-columns:repeat('+ds.length+',1fr)">'+ds.map(function(d){var c=chartOf(x,d);
-return'<div><div class="dlab" style="color:'+DIFF_COLOR[d]+'">'+DIFF_SHORT[d]+(c?" "+esc(c.level):"")+'</div>'+achCell(c,s.plate)+'</div>'}).join("")+'</div>'}
+return'<div><div class="dlab" style="color:'+DIFF_COLOR[d]+'" title="'+esc(d+(c?" "+c.level:""))+'" aria-label="'+esc(d+(c?" "+c.level+(c.constant!=null?" "+c.constant.toFixed(1):""):""))+'">'+(c?constSup(c):DIFF_SHORT[d])+'</div>'+achCell(c,s.plate,d)+'</div>'}).join("")+'</div>'}
 else{var cs=s.diff==="總覽"?x.charts:x.charts.filter(function(c){return c.difficulty===s.diff});
 body=cs.map(function(c){return'<div class="achrow"><span style="width:76px;flex-shrink:0;white-space:nowrap;font-size:12px;font-weight:900;color:'+DIFF_COLOR[c.difficulty]+'">'+DIFF_SHORT[c.difficulty]+' '+esc(c.level)+'</span>'
 +'<span class="dim" style="width:56px;flex-shrink:0;font-size:12px">'+(c.constant!=null?L("定數 ","Const. ")+c.constant.toFixed(1):"")+'</span>'
 +'<div style="flex:1;min-width:0">'+achCell(c,s.plate)+'</div>'
 +'<span class="dim" style="width:48px;flex-shrink:0;text-align:right;font-size:12px">'+(c.dxStar?"DX★"+esc(c.dxStar):"")+'</span></div>'}).join("")}
 var ma=matchedAliases(x.aliases,s.query);
-return head+'<article class="song'+tileCls()+'" data-songkey="'+esc(x.song+"|"+x.chart+"|"+x.version+"|"+(x.charts[0]?x.charts[0].difficulty+"|"+x.charts[0].level:""))+'" style="animation-delay:'+(Math.min(si,10)*30)+'ms"><div class="songhead"><h3>'+esc(dispSong(x.song))+'</h3>'
+return head+'<article class="song'+tileCls()+'" data-songkey="'+esc(x.song+"|"+x.chart+"|"+x.version+"|"+(x.charts[0]?x.charts[0].difficulty+"|"+x.charts[0].level:""))+'" style="animation-delay:'+(Math.min(si,10)*30)+'ms"><div class="songhead"><div class="songtitle"><h3>'+esc(dispSong(x.song))+'</h3>'+(x.artist?'<span class="artist">'+esc(x.artist)+'</span>':"")+'</div>'
 +'<span style="display:flex;flex-shrink:0;gap:4px">'+(x.buddy?'<span class="buddychip" title="'+L("BUDDY 譜（雙人譜面，達成率上限 202%）","BUDDY chart (2-player, achievement up to 202%)")+'">BUDDY</span>':"")+chip(x.chart,x.chart==="DX"?"#8ef3ef":"#5e9eff")+(CAT_COLOR[x.category]?chip(x.category.replace("＆VOCALOID™",""),CAT_COLOR[x.category]):"")+'</span></div>'
-+(x.artist?'<div class="artist">'+esc(x.artist)+'</div>':"")
 +(ma.length?'<div class="alias">'+L("暱稱：","Alias: ")+esc(ma.join("、"))+'</div>':"")+body+'</article>'}).join("");
 return'<div style="display:flex;align-items:center;gap:12px"><div style="height:56px;width:168px;max-width:45vw;flex-shrink:0;padding:0 8px"><div class="xf xf-logo" data-xf="ver-logo"><div class="xf-inner-center">'+logoHtml+'</div></div></div>'
 +'<div style="margin-left:auto;display:flex;flex-shrink:0;gap:8px">'
@@ -1469,7 +1491,7 @@ return'<article class="b50tile">'
 +'<div class="shade1"></div><div class="shade2"></div><div class="info">'
 +'<div class="top"><span class="rankrow"><span class="num">#'+(index+1)+'</span><span class="rating">'+x.rating+'</span></span>'
 +'<span class="fcstack"><span class="fcslot">'+(FC_COLOR[x.fc]?'<span class="fcchip" style="background:'+FC_COLOR[x.fc]+'">'+esc(x.fc)+'</span>':"")+'</span>'
-+'<span class="fcslot">'+(SYNC_LABEL[x.sync]?'<span class="fcchip" style="background:'+SYNC_COLOR[SYNC_LABEL[x.sync]]+'">'+SYNC_LABEL[x.sync]+'</span>':"")+'</span></span></div>'
++'<span class="fcslot">'+(SYNC_LABEL[x.sync]?'<span class="fcchip" style="background:'+SYNC_COLOR[SYNC_LABEL[x.sync]]+(SYNC_LABEL[x.sync]==="SYNC"?';color:#2470d8':"")+'">'+SYNC_LABEL[x.sync]+'</span>':"")+'</span></span></div>'
 +'<div><h4 title="'+esc(dispSong(x.song))+'">'+esc(dispSong(x.song))+'</h4>'
 +'<div class="diffrow"><span class="diffchip" style="background:'+chipC.bg+';color:'+chipC.fg+'"><span>'+DIFF_SHORT[x.difficulty]+' '+esc(x.level.replace(/\+$/,""))+'</span>'
 +(x.level.slice(-1)==="+"?'<span class="plus">+</span>':"")
@@ -1549,7 +1571,7 @@ ctx.shadowColor="rgba(0,0,0,0.85)";ctx.shadowBlur=5;ctx.fillStyle="#fff";
 ctx.font="900 "+(12.5*u)+"px Verdana, sans-serif";ctx.textBaseline="middle";
 ctx.fillText(String(x.rating),tx+pad2+22.2*u,ty+pad2+chipH/2+.5);ctx.textBaseline="alphabetic";
 if(FC_COLOR[x.fc])drawChip(x.fc,FC_COLOR[x.fc],"#222",tx+tileW-pad2-21*u,ty+pad2,21*u);
-if(SYNC_LABEL[x.sync])drawChip(SYNC_LABEL[x.sync],SYNC_COLOR[SYNC_LABEL[x.sync]]||"#bfe1f6","#222",tx+tileW-pad2-21*u,ty+pad2+chipH+1.6*u,21*u);
+if(SYNC_LABEL[x.sync])drawChip(SYNC_LABEL[x.sync],SYNC_COLOR[SYNC_LABEL[x.sync]]||"#35b6ff",SYNC_LABEL[x.sync]==="SYNC"?"#2470d8":"#222",tx+tileW-pad2-21*u,ty+pad2+chipH+1.6*u,21*u);
 ctx.shadowColor="rgba(0,0,0,0.85)";ctx.shadowBlur=5;ctx.fillStyle="#fff";
 ctx.font="900 "+(9.5*u)+"px Verdana, 'Noto Sans TC', sans-serif";
 var title2=dispSong(x.song);while(ctx.measureText(title2).width>90*u&&title2.length>1)title2=title2.slice(0,-1);
@@ -2090,7 +2112,7 @@ if(col.song<0||col.achievement<0||col.difficulty<0)throw new Error("header misma
 var out=rows.slice(1).filter(function(r){return r[col.song]&&r[col.song].trim()&&!/^#(ERROR|REF|VALUE|NAME|DIV|N\/A)/.test(r[col.song].trim())}).map(function(r){
 function g(k){return col[k]>=0?(r[col[k]]||"").trim():""}
 return{song:g("song"),category:g("category"),version:g("version"),chart:g("chart"),difficulty:g("difficulty"),
-level:g("level"),achievement:num(g("achievement")),rank:g("rank"),fc:g("fc"),sync:g("sync"),
+level:g("level"),achievement:num(g("achievement")),rank:g("rank"),fc:g("fc"),sync:normSync(g("sync")),
 constant:num(g("constant")),dxStar:g("dxStar"),dxScore:g("dxScore")}});
 if(!out.length)throw new Error("no data rows");
 var played=out.filter(function(r){return r.achievement!=null});
@@ -2187,7 +2209,7 @@ if(window.__maimaiRating){try{var calc=b50().total,off=parseInt(String(window.__
 window.__maimaiVerify=calc===off?L("Rating 驗證一致","Rating verified"):L("Rating 不一致：網站計算 ","Rating mismatch: calculated ")+calc+L("／官方 "," / official ")+off+L("（差 "," (diff ")+(calc-off)+L("，可能定數版本差異或新歌未入目錄）",")")}catch(e){}}
 if(window.__maimaiVerify&&window.__maimaiVerify.indexOf("不一致")>=0||window.__maimaiVerify&&window.__maimaiVerify.indexOf("mismatch")>=0){
  var calc2=b50().total,off2=parseInt(String(window.__maimaiRating).replace(/[^0-9]/g,""),10);
- var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.29-2";
+ var report="遊戲：maimai\n卡名："+(window.__maimaiCard||"")+"\n官方 Rating："+off2+"\n網站自算 Rating："+calc2+"\n差值："+(calc2-off2)+"\n同步時間："+new Date().toLocaleString()+"\n網站版本：v2026.12.30-1";
  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
  ov.innerHTML='<div style="background:var(--card,#222);color:inherit;padding:20px;border-radius:12px;max-width:90vw"><h3>Rating 不一致</h3><pre style="white-space:pre-wrap">'+report+'</pre><p>可能原因：定數版本差異或新歌未入目錄。</p><input id="gsb-nick" placeholder="回報者暱稱/聯絡方式（選填）" style="display:block;width:100%;margin:6px 0"><textarea id="gsb-note" placeholder="補充說明（選填）" style="display:block;width:100%;margin:6px 0"></textarea><button id="gsb-mail">寄回報到 Gmail</button> <button id="gsb-copy">複製回報內容</button> <button id="gsb-close">關閉</button></div>';
  document.body.appendChild(ov);
